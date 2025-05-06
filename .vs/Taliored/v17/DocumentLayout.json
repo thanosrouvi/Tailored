@@ -1,0 +1,72 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{75B28F09-62A2-4058-8440-F5E71AA9C565}|Taliored\\Taliored.csproj|c:\\users\\arouvinetis\\source\\repos\\taliored\\taliored\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{75B28F09-62A2-4058-8440-F5E71AA9C565}|Taliored\\Taliored.csproj|solutionrelative:taliored\\wwwroot\\css\\site.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{75B28F09-62A2-4058-8440-F5E71AA9C565}|Taliored\\Taliored.csproj|c:\\users\\arouvinetis\\source\\repos\\taliored\\taliored\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{75B28F09-62A2-4058-8440-F5E71AA9C565}|Taliored\\Taliored.csproj|solutionrelative:taliored\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{75B28F09-62A2-4058-8440-F5E71AA9C565}|Taliored\\Taliored.csproj|c:\\users\\arouvinetis\\source\\repos\\taliored\\taliored\\views\\home\\dashboard.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{75B28F09-62A2-4058-8440-F5E71AA9C565}|Taliored\\Taliored.csproj|solutionrelative:taliored\\views\\home\\dashboard.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "site.css",
+              "DocumentMoniker": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\Taliored\\wwwroot\\css\\site.css",
+              "RelativeDocumentMoniker": "Taliored\\wwwroot\\css\\site.css",
+              "ToolTip": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\Taliored\\wwwroot\\css\\site.css",
+              "RelativeToolTip": "Taliored\\wwwroot\\css\\site.css",
+              "ViewState": "AgIAAMICAAAAAAAAAAAAAM0CAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-01-20T18:17:25.37Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Dashboard.cshtml",
+              "DocumentMoniker": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\Taliored\\Views\\Home\\Dashboard.cshtml",
+              "RelativeDocumentMoniker": "Taliored\\Views\\Home\\Dashboard.cshtml",
+              "ToolTip": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\Taliored\\Views\\Home\\Dashboard.cshtml",
+              "RelativeToolTip": "Taliored\\Views\\Home\\Dashboard.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-01-20T17:56:27.568Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\Taliored\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "Taliored\\Views\\Home\\Index.cshtml",
+              "ToolTip": "C:\\Users\\arouvinetis\\source\\repos\\Taliored\\Taliored\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "Taliored\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-01-20T17:55:52.924Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

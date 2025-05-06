@@ -1,0 +1,184 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model Tailored.Models.Room
+@{
+    <header class="header">
+        <h1>Find Your Next Hotel</h1>
+        <div class="menu">
+            <div class="item">
+                <a href="#" class="link">
+                    <span> Menu </span>
+                    <svg viewBox="0 0 360 360" xml:space="preserve">
+                    <g id="SVGRepo_iconCarrier">
+                    <path id="XMLID_225_"
+                          d="M325.607,79.393c-5.857-5.857-15.355-5.858-21.213,0.001l-139.39,139.393L25.607,79.393 c-5.857-5.857-15.355-5.858-21.213,0.001c-5.858,5.858-5.858,15.355,0,21.213l150.004,150c2.813,2.813,6.628,4.393,10.606,4.393 s7.794-1.581,10.606-4.394l149.996-150C331.465,94.749,331.465,85.251,325.607,79.393z"></path>
+                </g>
+              </svg>
+                </a>
+                <div class="submenu">
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link"> Room Editing </a>
+                    </div>
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link"> Settings </a>
+                    </div>
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link"> Log out </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </header>
+    <form asp-action="Create" asp-controller="Room" enctype="multipart/form-data" method="post">
+        <input type="hidden" name="userId" value="@ViewData["UserID"]" />
+
+            <div class="form-group">
+                <label asp-for="RoomName"></label>
+                <input asp-for="RoomName" class="form-control" />
+                <span asp-validation-for="RoomName" class="text-danger"></span>
+            </div>
+        <div class="form-group">
+            <label for="HotelName">Hotel Name</label>
+            <input type="text" name="HotelName" class="form-control" placeholder="Enter hotel name" />
+            <span class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="RoomImages">Room Images</label>
+            <input type="file" name="roomImages" class="form-control" multiple />
+            <span class="text-danger"></span>
+        </div>
+
+
+        <div class="form-group">
+            <label asp-for="RoomAbout"></label>
+            <input asp-for="RoomAbout" class="form-control" placeholder="Enter room information" />
+            <span asp-validation-for="RoomAbout" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="StartDate"></label>
+            <input asp-for="StartDate" type="date" class="form-control" />
+        </div>
+
+        <div class="form-group">
+            <label asp-for="EndDate"></label>
+            <input asp-for="EndDate" type="date" class="form-control" />
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="NumberOfPeople" class="form-label">Number of People:</label>
+            <input asp-for="NumberOfPeople" id="NumberOfPeople" type="number" class="form-control2" min="1" />
+            <span asp-validation-for="NumberOfPeople" class="text-danger"></span>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Price" class="form-label">Price (per night):</label>
+            <input asp-for="Price" id="Price" type="number" class="form-control2" step="0.01" min="0" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+
+        <div class="form-group2">
+            <label asp-for="RoomSize" class="form-label">Room Size:</label>
+            <select asp-for="RoomSize" id="RoomSize" class="form-control2">
+                <option value="small">Small (Size &lt; 36)</option>
+                <option value="medium">Medium (36 &lt;= Size &lt;= 59)</option>
+                <option value="big">Big (Size &lt; 70)</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="ViewOfTheRoom" class="form-label">View:</label>
+            <select asp-for="ViewOfTheRoom" id="View" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Parking" class="form-label">Parking:</label>
+            <select asp-for="Parking" id="Parking" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Breakfast" class="form-label">Breakfast:</label>
+            <select asp-for="Breakfast" id="Breakfast" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Accessibility" class="form-label">Accessibility:</label>
+            <select asp-for="Accessibility" id="Accessibility" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Fireplace" class="form-label">Fireplace:</label>
+            <select asp-for="Fireplace" id="Fireplace" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Jacuzzi" class="form-label">Jacuzzi:</label>
+            <select asp-for="Jacuzzi" id="Jacuzzi" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Pool" class="form-label">Swimming Pool:</label>
+            <select asp-for="Pool" id="Pool" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Diner" class="form-label">Dinner:</label>
+            <select asp-for="Diner" id="Dinner" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="Balcony" class="form-label">Balcony:</label>
+            <select asp-for="Balcony" id="Balcony" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+
+        <div class="form-group2">
+            <label asp-for="PartyAllowance" class="form-label">Party Allowance:</label>
+            <select asp-for="PartyAllowance" id="PartyAllowance" class="form-control2">
+                <option value="-">-</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+        </div>
+        <button type="submit">Create Room</button>
+    </form>
+}

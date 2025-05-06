@@ -1,0 +1,153 @@
+﻿@{
+       ViewData["Title"] = "Search Rooms";
+}
+@{
+    <header class="header">
+        <h1>Find Your Next Hotel</h1>
+        <div class="menu">
+            <div class="item">
+                <a href="#" class="link">
+                    <span> Menu </span>
+                    <svg viewBox="0 0 360 360" xml:space="preserve">
+                    <g id="SVGRepo_iconCarrier">
+                    <path id="XMLID_225_"
+                          d="M325.607,79.393c-5.857-5.857-15.355-5.858-21.213,0.001l-139.39,139.393L25.607,79.393 c-5.857-5.857-15.355-5.858-21.213,0.001c-5.858,5.858-5.858,15.355,0,21.213l150.004,150c2.813,2.813,6.628,4.393,10.606,4.393 s7.794-1.581,10.606-4.394l149.996-150C331.465,94.749,331.465,85.251,325.607,79.393z"></path>
+            </g>
+          </svg>
+                </a>
+                <div class="submenu">
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link"> Room Editing </a>
+                    </div>
+                    <div class="submenu-item">
+                        <a href="/Home/MyBooking" class="submenu-link"> My Bookings </a>
+                    </div>
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link"> Settings </a>
+                    </div>
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link" id="logout-button"> Log out </a>
+                    </div>
+                    <div class="submenu-item">
+                        <a href="#" class="submenu-link" id="delete-button"> Delete user </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </header>
+    <main>
+        <div class="search-container">
+            <h1>Search for Rooms</h1>
+            <form method="get" action="/api/Search/AvailableRooms" id="search-form">
+                <input type="hidden" name="userId" value="@ViewData["UserID"]" />
+                <div class="form-group">
+                    <label for="city-search">Location:</label>
+                    <input type="text" id="city-search" name="location" placeholder="Enter city" required />
+                </div>
+                <div class="form-group">
+                    <label for="start-date">Start Date:</label>
+                    <input type="date" id="start-date" name="startDate" required />
+                </div>
+                <div class="form-group">
+                    <label for="end-date">End Date:</label>
+                    <input type="date" id="end-date" name="endDate" required />
+                </div>
+                <div class="form-group">
+                    <label for="num-people">Number of People:</label>
+                    <input type="number" id="num-people" name="numPeople" min="1" required />
+                </div>
+                <button type="submit" class="buttonsearch">
+                    Explore
+                </button>
+            </form>
+        </div>
+    </main>
+    <script src="script.js"></script>
+    <script>
+        document.getElementById("logout-button").addEventListener("click", function (event) {
+            event.preventDefault(); // Prevent default link behavior
+
+            fetch('/api/Search/Logout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Redirect to the login page after logout
+                    window.location.href = '/Home/Logpage';
+                } else {
+                    response.json().then(data => {
+                        alert(data.Message || "Failed to log out. Please try again.");
+                    }).catch(() => {
+                        alert("Failed to l1og out. Please try again.");
+                    });
+                }
+            })
+            .catch(error => {
+                console.error("Error logging out:", error);
+                alert("An error occurred while logging out. Please try again.");
+            });
+        });
+    </script>
+    <script>
+        document.getElementById("delete-button").addEventListener("click", function (event) {
+            event.preventDefault(); // Prevent default link behavior
+
+            if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+                fetch('/api/Search/DeleteCurrentUser', {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Redirect to the login page or home page after account deletion
+                        alert("Your account has been deleted successfully.");
+                        window.location.href = '/Home/Logpage';
+                    } else {
+                        response.json().then(data => {
+                            alert(data.Message || "Failed to delete the account. Please try again.");
+                        }).catch(() => {
+                            alert("Failed to delete the account. Please try again.");
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error("Error deleting account:", error);
+                    alert("An error occurred while deleting your account. Please try again.");
+                });
+            }
+        });
+    </script>
+    <script>
+        document.getElementById("my-bookings-button").addEventListener("click", function (event) {
+            event.preventDefault();
+
+            fetch('/api/Booking/UserBookings', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error("Failed to fetch bookings.");
+                }
+            })
+            .then(data => {
+                console.log("Bookings:", data);
+                // Dynamically render bookings on the page
+            })
+            .catch(error => {
+                console.error("Error:", error);
+            });
+        });
+    </script>
+
+}

@@ -1,0 +1,43 @@
+﻿@{
+}
+@model Tailored.Models.User
+<header class="header">
+    <h1>Find Your Next Hotel</h1>
+    <button class="cta2" onclick="location.href='@Url.Action("Signuppage", "Home")'">
+        <span>Sign up</span>
+        <svg width="10px" height="18px" viewBox="0 0 13 19">
+            <path d="M1,1 L11,9"></path>
+            <polyline points="8 1 12 9 8 9"></polyline>
+        </svg>
+    </button>
+</header>
+<div class="name">
+    <div class="signup-container">
+        <h2 class="signup-title">Log in</h2>
+
+         <form id="registerForm" asp-action="Login" asp-controller="Auth" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="form-group">
+                    <label asp-for="Username" class="control-label"></label>
+                    <input asp-for="Username" class="form-control" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Password" class="control-label"></label>
+                    <input asp-for="Password" class="form-control" type="password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Mail" class="control-label"></label>
+                    <input asp-for="Mail" class="form-control" />
+                    <span asp-validation-for="Mail" class="text-danger"></span>
+                </div>
+            <button type="submit" class="btn-signup">Log in</button>
+        </form>
+        @if (ViewBag.Error != null)
+        {
+            <p style="color: red;">@ViewBag.Error</p>
+        }
+    </div>
+</div>
+}

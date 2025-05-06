@@ -1,0 +1,42 @@
+﻿@model IEnumerable<Tailored.DTOs.BookingViewModel>
+
+@{
+    ViewData["Title"] = "User Bookings";
+}
+
+<h1>User Bookings</h1>
+
+@if (Model == null || !Model.Any())
+{
+    <p>No bookings found for the current user.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Room Name</th>
+                <th>Hotel Name</th>
+                <th>Location</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Booking Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model)
+            {
+                <tr>
+                    <td>@booking.BookingId</td>
+                    <td>@booking.RoomName</td>
+                    <td>@booking.HotelName</td>
+                    <td>@booking.Location</td>
+                    <td>@booking.StartDate.ToString("yyyy-MM-dd")</td>
+                    <td>@booking.EndDate.ToString("yyyy-MM-dd")</td>
+                    <td>@booking.BookingDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

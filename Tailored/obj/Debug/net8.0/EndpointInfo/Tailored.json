@@ -1,0 +1,1807 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Tailored",
+    "version": "1.0"
+  },
+  "paths": {
+    "/Auth/SignUp": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Username": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Level": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Mail": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Phone": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Dob": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "Address": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  },
+                  "Ethnicity": {
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "ID": {
+                  "style": "form"
+                },
+                "Username": {
+                  "style": "form"
+                },
+                "Password": {
+                  "style": "form"
+                },
+                "Level": {
+                  "style": "form"
+                },
+                "Mail": {
+                  "style": "form"
+                },
+                "Phone": {
+                  "style": "form"
+                },
+                "Dob": {
+                  "style": "form"
+                },
+                "Address": {
+                  "style": "form"
+                },
+                "Gender": {
+                  "style": "form"
+                },
+                "Ethnicity": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Auth": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "username": {
+                  "style": "form"
+                },
+                "password": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Hotel/HotelCreation": {
+      "post": {
+        "tags": [
+          "Hotel"
+        ],
+        "parameters": [
+          {
+            "name": "HotelId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "UserId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "HotelName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Location",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Description",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "User.ID",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "User.Username",
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "User.Password",
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "User.Level",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "User.Mail",
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "User.Phone",
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "User.Dob",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "User.Address",
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          },
+          {
+            "name": "User.Gender",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Gender"
+            }
+          },
+          {
+            "name": "User.Ethnicity",
+            "in": "query",
+            "schema": {
+              "maxLength": 255,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Hotel/EditHotel": {
+      "post": {
+        "tags": [
+          "Hotel"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "HotelId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "UserId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "HotelName": {
+                    "type": "string"
+                  },
+                  "Location": {
+                    "type": "string"
+                  },
+                  "Description": {
+                    "type": "string"
+                  },
+                  "User.ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "User.Username": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Level": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "User.Mail": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Phone": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Dob": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "User.Address": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  },
+                  "User.Ethnicity": {
+                    "maxLength": 255,
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "HotelId": {
+                  "style": "form"
+                },
+                "UserId": {
+                  "style": "form"
+                },
+                "HotelName": {
+                  "style": "form"
+                },
+                "Location": {
+                  "style": "form"
+                },
+                "Description": {
+                  "style": "form"
+                },
+                "User.ID": {
+                  "style": "form"
+                },
+                "User.Username": {
+                  "style": "form"
+                },
+                "User.Password": {
+                  "style": "form"
+                },
+                "User.Level": {
+                  "style": "form"
+                },
+                "User.Mail": {
+                  "style": "form"
+                },
+                "User.Phone": {
+                  "style": "form"
+                },
+                "User.Dob": {
+                  "style": "form"
+                },
+                "User.Address": {
+                  "style": "form"
+                },
+                "User.Gender": {
+                  "style": "form"
+                },
+                "User.Ethnicity": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Hotel/Delete": {
+      "post": {
+        "tags": [
+          "Hotel"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hotelName": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "hotelName": {
+                  "style": "form"
+                },
+                "userId": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Hotel/Home/RoomDetails/{id}": {
+      "get": {
+        "tags": [
+          "Hotel"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Preference": {
+      "post": {
+        "tags": [
+          "Preference"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "RoomSize": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "ViewOfTheRoom": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Parking": {
+                    "type": "string"
+                  },
+                  "Breakfast": {
+                    "type": "string"
+                  },
+                  "Accessibility": {
+                    "type": "string"
+                  },
+                  "Fireplace": {
+                    "type": "string"
+                  },
+                  "Jacuzzi": {
+                    "type": "string"
+                  },
+                  "Pool": {
+                    "type": "string"
+                  },
+                  "Diner": {
+                    "type": "string"
+                  },
+                  "Balcony": {
+                    "type": "string"
+                  },
+                  "PartyAllowance": {
+                    "type": "string"
+                  },
+                  "User.ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "User.Username": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Level": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "User.Mail": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Phone": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Dob": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "User.Address": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  },
+                  "User.Ethnicity": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "UserID": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "ID": {
+                  "style": "form"
+                },
+                "RoomSize": {
+                  "style": "form"
+                },
+                "ViewOfTheRoom": {
+                  "style": "form"
+                },
+                "Parking": {
+                  "style": "form"
+                },
+                "Breakfast": {
+                  "style": "form"
+                },
+                "Accessibility": {
+                  "style": "form"
+                },
+                "Fireplace": {
+                  "style": "form"
+                },
+                "Jacuzzi": {
+                  "style": "form"
+                },
+                "Pool": {
+                  "style": "form"
+                },
+                "Diner": {
+                  "style": "form"
+                },
+                "Balcony": {
+                  "style": "form"
+                },
+                "PartyAllowance": {
+                  "style": "form"
+                },
+                "User.ID": {
+                  "style": "form"
+                },
+                "User.Username": {
+                  "style": "form"
+                },
+                "User.Password": {
+                  "style": "form"
+                },
+                "User.Level": {
+                  "style": "form"
+                },
+                "User.Mail": {
+                  "style": "form"
+                },
+                "User.Phone": {
+                  "style": "form"
+                },
+                "User.Dob": {
+                  "style": "form"
+                },
+                "User.Address": {
+                  "style": "form"
+                },
+                "User.Gender": {
+                  "style": "form"
+                },
+                "User.Ethnicity": {
+                  "style": "form"
+                },
+                "UserID": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Preference/Edit": {
+      "post": {
+        "tags": [
+          "Preference"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "RoomSize": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "ViewOfTheRoom": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Parking": {
+                    "type": "string"
+                  },
+                  "Breakfast": {
+                    "type": "string"
+                  },
+                  "Accessibility": {
+                    "type": "string"
+                  },
+                  "Fireplace": {
+                    "type": "string"
+                  },
+                  "Jacuzzi": {
+                    "type": "string"
+                  },
+                  "Pool": {
+                    "type": "string"
+                  },
+                  "Diner": {
+                    "type": "string"
+                  },
+                  "Balcony": {
+                    "type": "string"
+                  },
+                  "PartyAllowance": {
+                    "type": "string"
+                  },
+                  "User.ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "User.Username": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Level": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "User.Mail": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Phone": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Dob": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "User.Address": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "User.Gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  },
+                  "User.Ethnicity": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "UserID": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "ID": {
+                  "style": "form"
+                },
+                "RoomSize": {
+                  "style": "form"
+                },
+                "ViewOfTheRoom": {
+                  "style": "form"
+                },
+                "Parking": {
+                  "style": "form"
+                },
+                "Breakfast": {
+                  "style": "form"
+                },
+                "Accessibility": {
+                  "style": "form"
+                },
+                "Fireplace": {
+                  "style": "form"
+                },
+                "Jacuzzi": {
+                  "style": "form"
+                },
+                "Pool": {
+                  "style": "form"
+                },
+                "Diner": {
+                  "style": "form"
+                },
+                "Balcony": {
+                  "style": "form"
+                },
+                "PartyAllowance": {
+                  "style": "form"
+                },
+                "User.ID": {
+                  "style": "form"
+                },
+                "User.Username": {
+                  "style": "form"
+                },
+                "User.Password": {
+                  "style": "form"
+                },
+                "User.Level": {
+                  "style": "form"
+                },
+                "User.Mail": {
+                  "style": "form"
+                },
+                "User.Phone": {
+                  "style": "form"
+                },
+                "User.Dob": {
+                  "style": "form"
+                },
+                "User.Address": {
+                  "style": "form"
+                },
+                "User.Gender": {
+                  "style": "form"
+                },
+                "User.Ethnicity": {
+                  "style": "form"
+                },
+                "UserID": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Room/{id}": {
+      "get": {
+        "tags": [
+          "Room"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Room/Create": {
+      "post": {
+        "tags": [
+          "Room"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "RoomName": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "HotelId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "RoomAbout": {
+                    "type": "string"
+                  },
+                  "StartDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "EndDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "RoomSize": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "ViewOfTheRoom": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Parking": {
+                    "type": "string"
+                  },
+                  "Breakfast": {
+                    "type": "string"
+                  },
+                  "Accessibility": {
+                    "type": "string"
+                  },
+                  "Fireplace": {
+                    "type": "string"
+                  },
+                  "Jacuzzi": {
+                    "type": "string"
+                  },
+                  "Pool": {
+                    "type": "string"
+                  },
+                  "Diner": {
+                    "type": "string"
+                  },
+                  "Balcony": {
+                    "type": "string"
+                  },
+                  "PartyAllowance": {
+                    "type": "string"
+                  },
+                  "NumberOfPeople": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Price": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "Hotel.HotelId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.UserId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.HotelName": {
+                    "type": "string"
+                  },
+                  "Hotel.Location": {
+                    "type": "string"
+                  },
+                  "Hotel.Description": {
+                    "type": "string"
+                  },
+                  "Hotel.User.ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.User.Username": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Level": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.User.Mail": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Phone": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Dob": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "Hotel.User.Address": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  },
+                  "Hotel.User.Ethnicity": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "RoomImages": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RoomImage"
+                    }
+                  },
+                  "RoomAvailabilities": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RoomAvailability"
+                    }
+                  },
+                  "roomImages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "userId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "HotelName": {
+                    "type": "string"
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "encoding": {
+                "ID": {
+                  "style": "form"
+                },
+                "RoomName": {
+                  "style": "form"
+                },
+                "HotelId": {
+                  "style": "form"
+                },
+                "RoomAbout": {
+                  "style": "form"
+                },
+                "StartDate": {
+                  "style": "form"
+                },
+                "EndDate": {
+                  "style": "form"
+                },
+                "RoomSize": {
+                  "style": "form"
+                },
+                "ViewOfTheRoom": {
+                  "style": "form"
+                },
+                "Parking": {
+                  "style": "form"
+                },
+                "Breakfast": {
+                  "style": "form"
+                },
+                "Accessibility": {
+                  "style": "form"
+                },
+                "Fireplace": {
+                  "style": "form"
+                },
+                "Jacuzzi": {
+                  "style": "form"
+                },
+                "Pool": {
+                  "style": "form"
+                },
+                "Diner": {
+                  "style": "form"
+                },
+                "Balcony": {
+                  "style": "form"
+                },
+                "PartyAllowance": {
+                  "style": "form"
+                },
+                "NumberOfPeople": {
+                  "style": "form"
+                },
+                "Price": {
+                  "style": "form"
+                },
+                "Hotel.HotelId": {
+                  "style": "form"
+                },
+                "Hotel.UserId": {
+                  "style": "form"
+                },
+                "Hotel.HotelName": {
+                  "style": "form"
+                },
+                "Hotel.Location": {
+                  "style": "form"
+                },
+                "Hotel.Description": {
+                  "style": "form"
+                },
+                "Hotel.User.ID": {
+                  "style": "form"
+                },
+                "Hotel.User.Username": {
+                  "style": "form"
+                },
+                "Hotel.User.Password": {
+                  "style": "form"
+                },
+                "Hotel.User.Level": {
+                  "style": "form"
+                },
+                "Hotel.User.Mail": {
+                  "style": "form"
+                },
+                "Hotel.User.Phone": {
+                  "style": "form"
+                },
+                "Hotel.User.Dob": {
+                  "style": "form"
+                },
+                "Hotel.User.Address": {
+                  "style": "form"
+                },
+                "Hotel.User.Gender": {
+                  "style": "form"
+                },
+                "Hotel.User.Ethnicity": {
+                  "style": "form"
+                },
+                "RoomImages": {
+                  "style": "form"
+                },
+                "RoomAvailabilities": {
+                  "style": "form"
+                },
+                "roomImages": {
+                  "style": "form"
+                },
+                "userId": {
+                  "style": "form"
+                },
+                "HotelName": {
+                  "style": "form"
+                },
+                "startDate": {
+                  "style": "form"
+                },
+                "endDate": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Room/Edit": {
+      "post": {
+        "tags": [
+          "Room"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "RoomName": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "HotelId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "RoomAbout": {
+                    "type": "string"
+                  },
+                  "StartDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "EndDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "RoomSize": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "ViewOfTheRoom": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Parking": {
+                    "type": "string"
+                  },
+                  "Breakfast": {
+                    "type": "string"
+                  },
+                  "Accessibility": {
+                    "type": "string"
+                  },
+                  "Fireplace": {
+                    "type": "string"
+                  },
+                  "Jacuzzi": {
+                    "type": "string"
+                  },
+                  "Pool": {
+                    "type": "string"
+                  },
+                  "Diner": {
+                    "type": "string"
+                  },
+                  "Balcony": {
+                    "type": "string"
+                  },
+                  "PartyAllowance": {
+                    "type": "string"
+                  },
+                  "NumberOfPeople": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Price": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "Hotel.HotelId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.UserId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.HotelName": {
+                    "type": "string"
+                  },
+                  "Hotel.Location": {
+                    "type": "string"
+                  },
+                  "Hotel.Description": {
+                    "type": "string"
+                  },
+                  "Hotel.User.ID": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.User.Username": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Level": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "Hotel.User.Mail": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Phone": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Dob": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "Hotel.User.Address": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "Hotel.User.Gender": {
+                    "$ref": "#/components/schemas/Gender"
+                  },
+                  "Hotel.User.Ethnicity": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "RoomImages": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RoomImage"
+                    }
+                  },
+                  "RoomAvailabilities": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RoomAvailability"
+                    }
+                  },
+                  "roomImages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "userId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "HotelName": {
+                    "type": "string"
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "encoding": {
+                "id": {
+                  "style": "form"
+                },
+                "ID": {
+                  "style": "form"
+                },
+                "RoomName": {
+                  "style": "form"
+                },
+                "HotelId": {
+                  "style": "form"
+                },
+                "RoomAbout": {
+                  "style": "form"
+                },
+                "StartDate": {
+                  "style": "form"
+                },
+                "EndDate": {
+                  "style": "form"
+                },
+                "RoomSize": {
+                  "style": "form"
+                },
+                "ViewOfTheRoom": {
+                  "style": "form"
+                },
+                "Parking": {
+                  "style": "form"
+                },
+                "Breakfast": {
+                  "style": "form"
+                },
+                "Accessibility": {
+                  "style": "form"
+                },
+                "Fireplace": {
+                  "style": "form"
+                },
+                "Jacuzzi": {
+                  "style": "form"
+                },
+                "Pool": {
+                  "style": "form"
+                },
+                "Diner": {
+                  "style": "form"
+                },
+                "Balcony": {
+                  "style": "form"
+                },
+                "PartyAllowance": {
+                  "style": "form"
+                },
+                "NumberOfPeople": {
+                  "style": "form"
+                },
+                "Price": {
+                  "style": "form"
+                },
+                "Hotel.HotelId": {
+                  "style": "form"
+                },
+                "Hotel.UserId": {
+                  "style": "form"
+                },
+                "Hotel.HotelName": {
+                  "style": "form"
+                },
+                "Hotel.Location": {
+                  "style": "form"
+                },
+                "Hotel.Description": {
+                  "style": "form"
+                },
+                "Hotel.User.ID": {
+                  "style": "form"
+                },
+                "Hotel.User.Username": {
+                  "style": "form"
+                },
+                "Hotel.User.Password": {
+                  "style": "form"
+                },
+                "Hotel.User.Level": {
+                  "style": "form"
+                },
+                "Hotel.User.Mail": {
+                  "style": "form"
+                },
+                "Hotel.User.Phone": {
+                  "style": "form"
+                },
+                "Hotel.User.Dob": {
+                  "style": "form"
+                },
+                "Hotel.User.Address": {
+                  "style": "form"
+                },
+                "Hotel.User.Gender": {
+                  "style": "form"
+                },
+                "Hotel.User.Ethnicity": {
+                  "style": "form"
+                },
+                "RoomImages": {
+                  "style": "form"
+                },
+                "RoomAvailabilities": {
+                  "style": "form"
+                },
+                "roomImages": {
+                  "style": "form"
+                },
+                "userId": {
+                  "style": "form"
+                },
+                "HotelName": {
+                  "style": "form"
+                },
+                "startDate": {
+                  "style": "form"
+                },
+                "endDate": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Room/Delete": {
+      "post": {
+        "tags": [
+          "Room"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "roomName": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "roomName": {
+                  "style": "form"
+                },
+                "userId": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Room/Details/{id}": {
+      "get": {
+        "tags": [
+          "RoomDetails"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Search/AvailableRooms": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "numPeople",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Gender": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "Hotel": {
+        "type": "object",
+        "properties": {
+          "hotelId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hotelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Room": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomName": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "hotelId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomAbout": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "roomSize": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "viewOfTheRoom": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "parking": {
+            "type": "string",
+            "nullable": true
+          },
+          "breakfast": {
+            "type": "string",
+            "nullable": true
+          },
+          "accessibility": {
+            "type": "string",
+            "nullable": true
+          },
+          "fireplace": {
+            "type": "string",
+            "nullable": true
+          },
+          "jacuzzi": {
+            "type": "string",
+            "nullable": true
+          },
+          "pool": {
+            "type": "string",
+            "nullable": true
+          },
+          "diner": {
+            "type": "string",
+            "nullable": true
+          },
+          "balcony": {
+            "type": "string",
+            "nullable": true
+          },
+          "partyAllowance": {
+            "type": "string",
+            "nullable": true
+          },
+          "numberOfPeople": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "hotel": {
+            "$ref": "#/components/schemas/Hotel"
+          },
+          "roomImages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomImage"
+            },
+            "nullable": true
+          },
+          "roomAvailabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAvailability"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoomAvailability": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoomImage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "roomId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "imagePath": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "room": {
+            "$ref": "#/components/schemas/Room"
+          }
+        },
+        "additionalProperties": false
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "mail": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "dob": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "address": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "ethnicity": {
+            "maxLength": 255,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

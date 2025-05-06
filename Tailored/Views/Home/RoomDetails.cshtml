@@ -1,0 +1,81 @@
+﻿@model Tailored.DTOs.RoomDto
+
+@{
+    ViewData["Title"] = "Room Details";
+}
+
+<header class="header">
+    <h1>@Model.RoomName</h1>
+</header>
+
+<main>
+    <div class="room-details">
+        <p><strong>About:</strong> @Model.RoomAbout</p>
+        <p><strong>Price:</strong> $@Model.Price per night</p>
+        <p><strong>Capacity:</strong> @Model.NumberOfPeople people</p>
+        <p><strong>Hotel:</strong> @Model.HotelName</p>
+        <p><strong>Location:</strong> @Model.Location</p>
+
+        @if (Model.RoomImagePaths != null && Model.RoomImagePaths.Any())
+        {
+            <div class="room-images">
+                <h3>Images:</h3>
+                @foreach (var imagePath in Model.RoomImagePaths)
+                {
+                    <img src="@imagePath" alt="Room Image" class="room-image" />
+                }
+            </div>
+        }
+        <form method="post" action="/api/Room/BookRoom">
+            <input type="hidden" name="roomId" value="@Model.ID" />
+            <input type="hidden" name="userId" value="@ViewContext.HttpContext.Session.GetInt32("UserID")" />
+            <input type="hidden" name="startDate" value="@ViewContext.HttpContext.Request.Query["startDate"]" />
+            <input type="hidden" name="endDate" value="@ViewContext.HttpContext.Request.Query["endDate"]" />
+            <button type="submit">Purchase</button>
+        </form>
+    </div>
+</main>
+
+<style>
+    .room-details {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 16px;
+        max-width: 600px;
+        margin: 0 auto;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .room-details h1 {
+            text-align: center;
+        }
+
+    .room-images {
+        margin-top: 20px;
+    }
+
+    .room-image {
+        width: 100%;
+        height: auto;
+        border-radius: 4px;
+        margin-top: 10px;
+    }
+
+    .purchase-button {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 10px 20px;
+        background-color: #28a745;
+        color: white;
+        text-decoration: none;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+        .purchase-button:hover {
+            background-color: #218838;
+        }
+</style>
+

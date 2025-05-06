@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+<header class="header">
+    <h1>Find Your Next Hotel</h1>
+    <button class="cta2" onclick="location.href='@Url.Action("Logpage", "Home")'">
+        <span>Log in</span>
+        <svg width="10px" height="18px" viewBox="0 0 13 19">
+            <path d="M1,1 L11,9"></path>
+            <polyline points="8 1 12 9 8 9"></polyline>
+        </svg>
+    </button>
+</Header>
+<div class="back" >
+    <div class="text-center">
+        @* This is now the right side *@
+        <h1 class="display-4">Welcome to tailored</h1>
+        <div class="card shadow">
+            <h2>
+                Booking your perfect stay has never been easier.
+            </h2>
+            <p> The booking experience is now easier than ever. With some quick customizations, you can find the hotel to your liking anytime.</p>
+        </div>
+        <button class="cta" onclick="location.href='@Url.Action("SignupPage", "Home")'">
+            <span>Get Started</span>
+            <svg width="10px" height="18px" viewBox="0 0 13 19">
+                <path d="M1,1 L11,9"></path>
+                <polyline points="8 1 12 9 8 9"></polyline>
+            </svg>
+        </button>
+    </div>
+    </div>
+</div>

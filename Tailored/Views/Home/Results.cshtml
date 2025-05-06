@@ -1,0 +1,90 @@
+﻿@model IEnumerable<Tailored.DTOs.RoomDto>
+@{
+    ViewData["Title"] = "Search Results";
+}
+
+
+<header class="header">
+    <h1>Available Rooms</h1>
+</header>
+
+<main>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="results-container">
+            @foreach (var room in Model)
+            {
+                <div class="room-card">
+                    <h2>@room.RoomName</h2>
+                    <p><strong>About:</strong> @room.RoomAbout</p>
+                    <p><strong>Price:</strong> $@room.Price per night</p>
+                    <p><strong>Capacity:</strong> @room.NumberOfPeople people</p>
+                    <p><strong>Hotel:</strong> @room.HotelName</p>
+                    <p><strong>Location:</strong> @room.Location</p>
+                    @if (room.RoomImagePaths != null && room.RoomImagePaths.Any())
+                    {
+                        <div class="room-images">
+                            @foreach (var imagePath in room.RoomImagePaths)
+                            {
+                                <img src="@imagePath" alt="Room Image" class="room-image" />
+                            }
+                        </div>
+                    }
+                    <a href="/Room/Details/@room.ID?startDate=@ViewContext.HttpContext.Request.Query["startDate"]&endDate=@ViewContext.HttpContext.Request.Query["endDate"]" class="details-button">
+                        View Room Details
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>No rooms found for the given criteria. Please try again with different search parameters.</p>
+    }
+</main>
+
+<style>
+    .results-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .room-card {
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 16px;
+        width: 300px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .room-card h2 {
+            margin-top: 0;
+        }
+
+    .room-images {
+        margin-top: 10px;
+    }
+
+    .room-image {
+        width: 100%;
+        height: auto;
+        border-radius: 4px;
+    }
+
+    .details-button {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 10px 15px;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        text-align: center;
+    }
+
+        .details-button:hover {
+            background-color: #0056b3;
+        }
+</style>
