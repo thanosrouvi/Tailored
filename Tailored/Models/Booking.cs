@@ -9,24 +9,24 @@ namespace Tailored.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int ID { get; set; } // Primary key
+        public int ID { get; set; } // Πρωτεύον κλειδί
 
         [ForeignKey("Room")]
-        public int RoomId { get; set; } // Foreign key to the Room table
+        public int RoomId { get; set; } // Ξένο κλειδί προς τον πίνακα Room
 
         [ForeignKey("User")]
-        public int UserId { get; set; } // Foreign key to the User table
+        public int UserId { get; set; } // Ξένο κλειδί προς τον πίνακα User
 
         [Required]
-        public DateTime StartDate { get; set; } // Booking start date
+        public DateTime StartDate { get; set; } // Ημερομηνία άφιξης
 
         [Required]
-        public DateTime EndDate { get; set; } // Booking end date
+        public DateTime EndDate { get; set; } // Ημερομηνία αναχώρησης
 
         [Required]
-        public DateTime BookingDate { get; set; } // Date when the booking was made
+        public DateTime BookingDate { get; set; } // Πότε έγινε η κράτηση
 
-        // Navigation properties
+        // Ιδιότητες πλοήγησης
         [ValidateNever]
 
         public Room Room { get; set; }

@@ -19,12 +19,12 @@ namespace Tailored.Views.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<User>().HasKey(u => u.ID); // force ID to be PK
+            modelBuilder.Entity<User>().HasKey(u => u.ID); // το ID ορίζεται ως πρωτεύον κλειδί
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<RoomAvailability>()
                 .HasOne(ra => ra.Room)
-                .WithMany(r => r.RoomAvailabilities) // Fix: Add RoomAvailabilities property to Room class
+                .WithMany(r => r.RoomAvailabilities) // Διόρθωση: προστέθηκε η ιδιότητα RoomAvailabilities στην κλάση Room
                 .HasForeignKey(ra => ra.RoomId);
         }
 

@@ -1,4 +1,4 @@
-html {
+﻿html {
   font-size: 14px;
 }
 
@@ -7,7 +7,12 @@ html {
     font-size: 16px;
   }
 }
-
+.display-4 {
+    font-size: calc(1.475rem + 2.7vw);
+    font-weight: 300;
+    line-height: 1.2;
+    color: white;
+}
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
@@ -20,16 +25,16 @@ html {
 body {
     font-family: sans-serif;
     margin: 0;
-    display: flex; /* Essential for the two-column layout */
-    min-height: 100vh; /* Ensure body covers full viewport */
-    background-image: url(wwwroot/images/Newyork.jpg);
+    display: flex; /* Απαραίτητο για τη διάταξη δύο στηλών */
+    min-height: 100vh; /* Το body καλύπτει όλη την οθόνη */
     background-size: cover;
     background-repeat: no-repeat;
+    background-position: center;
 }
 
-.main-wrapper { /* Wrapper for the two columns */
+.main-wrapper { /* Περιέχει τις δύο στήλες */
     display: flex;
-    flex-grow: 1; /* Allows the wrapper to expand */
+    flex-grow: 1; /* Επιτρέπει στο στοιχείο να μεγαλώνει */
 }
 
 .left-side {
@@ -40,17 +45,17 @@ body {
 }
 
 .right-side {
-    width: 50%; /* Other half of the screen */
+    width: 50%; /* Η άλλη μισή οθόνη */
     display: flex;
     flex-direction: column;
-    justify-content: center; /* Center content vertically */
-    align-items: center; /* Center content horizontally */
+    justify-content: center; /* Κατακόρυφο κεντράρισμα */
+    align-items: center; /* Οριζόντιο κεντράρισμα */
     padding: 20px;
-    background-color: white; /* Important: Set a background color */
+    background-color: white; /* Σημαντικό: ορισμός χρώματος φόντου */
 }
 
 .login-form {
-    width: 300px; /* Adjust as needed */
+    width: 300px; /* Προσαρμόζεται ανάλογα */
 }
 
     .login-form label {
@@ -72,7 +77,7 @@ body {
     .login-form button {
         width: 100%;
         padding: 10px;
-        background-color: #008080; /* Example color */
+        background-color: #008080; /* Ενδεικτικό χρώμα */
         color: white;
         border: none;
         border-radius: 5px;
@@ -86,12 +91,12 @@ body {
         color: #008080;
     }
 
-/* Responsive adjustments */
+/* Προσαρμογή σε μικρές οθόνες */
 @media (max-width: 768px) {
-    flex-direction: column; /* Stack vertically on smaller screens */
+    flex-direction:column; /* Κάθετη διάταξη σε μικρές οθόνες */
     .left-side, .right-side {
         width: 100%;
-        min-height: 50vh; /* Ensure each section takes up at least half the viewport height */
+        min-height: 50vh; /* Κάθε τμήμα πιάνει τουλάχιστον το μισό ύψος της οθόνης */
     }
 
     .left-side {
@@ -100,8 +105,8 @@ body {
 }
 .cta {
     position: absolute;
-    top: 50%;
-    left: 70%;
+    top: 310px;
+    left: 80%;
     margin: auto;
     padding: 12px 18px;
     transition: all 0.2s ease;
@@ -159,9 +164,9 @@ body {
     }
 .cta2 {
     position: absolute;
-    top: 20px; /* Adjust as needed */
-    right: 20px; /* Adjust as needed */
-    margin: 0; /* Remove auto margin */
+    top: 20px; /* Προσαρμόζεται ανάλογα */
+    right: 20px; /* Προσαρμόζεται ανάλογα */
+    margin: 0; /* Αφαίρεση του αυτόματου περιθωρίου */
     padding: 12px 18px;
     transition: all 0.2s ease;
     border: none;
@@ -306,7 +311,7 @@ input[type="submit"] {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh; /* Important for vertical centering */
+    min-height: 100vh; /* Σημαντικό για το κατακόρυφο κεντράρισμα */
 }
 
 .signup-container {
@@ -314,14 +319,14 @@ input[type="submit"] {
     padding: 40px;
     border-radius: 10px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    width: 350px;
+    width: 650px;
 }
 
 
 .signup-title {
     text-align: center;
     margin-bottom: 30px;
-    color: #5c2d91; /* Darker purple */
+    color: #5c2d91; /* Πιο σκούρο μωβ */
 }
 
 .form-group {
@@ -329,7 +334,7 @@ input[type="submit"] {
 }
 
 label {
-    display: block; /* Make labels stack above inputs */
+    display: block; /* Οι ετικέτες μπαίνουν πάνω από τα πεδία */
     margin-bottom: 5px;
     color: #757575;
 }
@@ -339,7 +344,7 @@ label {
     padding: 12px;
     border: 1px solid #ccc;
     border-radius: 5px;
-    box-sizing: border-box; /* Include padding in width calculation */
+    box-sizing: border-box; /* Το padding μετράει στο πλάτος */
     font-size: 16px;
 }
 
@@ -350,43 +355,43 @@ label {
     border: none;
     border-radius: 5px;
     cursor: pointer;
-    width: 100%; /* Full width button */
+    width: 100%; /* Κουμπί σε όλο το πλάτος */
     font-size: 16px;
-    transition: background-color 0.3s ease; /* Smooth hover transition */
+    transition: background-color 0.3s ease; /* Ομαλή αλλαγή στο πέρασμα του δείκτη */
 }
 
     .btn-signup:hover {
-        background-color: #4a207a; /* Darker purple on hover */
+        background-color: #4a207a; /* Πιο σκούρο μωβ στο πέρασμα του δείκτη */
     }
 
 
 .form-group2 {
-    margin-bottom: 15px; /* Increased spacing */
+    margin-bottom: 15px; /* Μεγαλύτερη απόσταση */
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 .form-container2 {
-    width: 50%; /* You can adjust the width as needed */
-    padding: 20px; /* Add padding around the form */
+    width: 50%; /* Το πλάτος μπορεί να αλλάξει ανάλογα */
+    padding: 20px; /* Εσωτερικό περιθώριο γύρω από τη φόρμα */
     border: 1px solid #ccc;
     border-radius: 8px;
-    background-color: #f9f9f9; /* Optional: background color for the form */
+    background-color: #f9f9f9; /* Προαιρετικό: χρώμα φόντου της φόρμας */
 }
 .form-label2 {
     display: block;
     margin-bottom: 5px;
     padding: 5px;
-    font-weight: bold; /* Added bold font for labels */
+    font-weight: bold; /* Έντονη γραφή στις ετικέτες */
 }
 
 .form-control2 {
-    width: 50%; /* Makes select elements full width */
+    width: 50%; /* Πλάτος των λιστών επιλογής */
     padding: 8px;
     border: 1px solid #ccc;
     align-content: center;
     border-radius: 4px;
-    box-sizing: inherit; /* Ensures padding doesn't increase width */
+    box-sizing: inherit; /* Το padding δεν αυξάνει το πλάτος */
 }
 
 button[type="submit"] {
@@ -543,7 +548,7 @@ input[type="number"] {
 }
 
 .dropbtn {
-    background-color: transparent; /* Or a color of your choice */
+    background-color: transparent; /* Ή κάποιο άλλο χρώμα */
     color: black;
     padding: 10px;
     font-size: 16px;
@@ -558,7 +563,7 @@ input[type="number"] {
     min-width: 160px;
     box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
     z-index: 1;
-    right: 0; /* Position to the right */
+    right: 0; /* Τοποθέτηση δεξιά */
 }
 
     .dropdown-content a {
@@ -586,10 +591,9 @@ input[type="number"] {
     width: fit-content;
     display: flex;
     list-style: none;
-    top: 20px; /* Adjust as needed */
-    right: 10px; /* Adjust as needed */
-    margin: 0; /* Remove auto margin */
-    padding: 12px 18px;
+    top: 20px; /* Προσαρμόζεται ανάλογα */
+    right: 10px; /* Προσαρμόζεται ανάλογα */
+    margin: 0; /* Αφαίρεση του αυτόματου περιθωρίου */
     transition: all 0.2s ease;
     border: none;
     background: none;
@@ -643,6 +647,7 @@ input[type="number"] {
 
         .menu .item .submenu {
             display: flex;
+            background-color: white;
             flex-direction: column;
             align-items: center;
             position: absolute;
@@ -729,9 +734,9 @@ input[type="number"] {
 
 .cta3 {
     position: absolute;
-    top: 20px; /* Adjust as needed */
-    right: 190px; /* Adjust as needed */
-    margin: 0; /* Remove auto margin */
+    top: 20px; /* Προσαρμόζεται ανάλογα */
+    right: 190px; /* Προσαρμόζεται ανάλογα */
+    margin: 0; /* Αφαίρεση του αυτόματου περιθωρίου */
     padding: 12px 18px;
     transition: all 0.2s ease;
     border: none;
@@ -789,9 +794,9 @@ input[type="number"] {
 
 .header {
     background: #81D79D;
-    align-items: baseline; /* Align items along the baseline */
-    width: 100%; /* Ensure the header spans the entire width */
-    min-height: 50px; /* Adjust as needed */
+    align-items: baseline; /* Στοίχιση στη γραμμή βάσης του κειμένου */
+    width: 100%; /* Η κεφαλίδα πιάνει όλο το πλάτος */
+    min-height: 50px; /* Προσαρμόζεται ανάλογα */
     padding:10px;
     display: flex;
     justify-content: space-between;
@@ -823,10 +828,22 @@ input[type="number"] {
 }
 
 .back {
-    background-image: url("Newyork.jpg");
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("/images/room2.jpg");
     background-size: cover;
     background-repeat: no-repeat;
-    padding:30px;
+    background-position: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px;
+}
+.dash {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("/images/dash.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px;
 }
 .name {
     display: flex;
@@ -855,4 +872,57 @@ input[type="number"] {
         display: block;
         opacity: 1;
         transform: translateY(0);
+    }
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    padding: 10px;
+    border: 1px solid #c3e6cb;
+    border-radius: 5px;
+    margin-bottom: 0px;
+}
+.alert-fail {
+    background-color: orangered;
+    color: #155724;
+    padding: 10px;
+    border: 1px solid #c3e6cb;
+    border-radius: 5px;
+    margin-bottom: 0px;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 0.95rem;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    .table thead {
+        background-color: #f8f9fa;
+        color: #333;
+        text-align: left;
+    }
+
+        .table thead th {
+            padding: 12px 16px;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+    .table tbody td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .table tbody tr:nth-child(even) {
+        background-color: #f6f6f6;
+    }
+
+    .table tbody tr:hover {
+        background-color: #e2f0ff;
+        transition: background-color 0.2s ease-in-out;
     }

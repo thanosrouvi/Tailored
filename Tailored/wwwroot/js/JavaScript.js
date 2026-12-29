@@ -11,29 +11,29 @@ searchButton.addEventListener('click', () => {
     const checkOut = endDate.value;
     const guests = numPeople.value;
 
-    // Fetch hotel data based on the search criteria
-    // (e.g., using an API or local data)
+    // Ανάκτηση ξενοδοχείων με βάση τα κριτήρια αναζήτησης
+    // (π.χ. από API ή από τοπικά δεδομένα)
     fetchHotelData(city, checkIn, checkOut, guests)
         .then(data => {
-            // Display the results in the results container
+            // Εμφάνιση των αποτελεσμάτων στη σελίδα
             displayResults(data);
         })
         .catch(error => {
             console.error('Error fetching data:', error);
-            // Display an error message to the user
+            // Εμφάνιση μηνύματος λάθους στον χρήστη
         });
 });
 
-// Example function to fetch hotel data (replace with your actual implementation)
+// Παράδειγμα συνάρτησης για την ανάκτηση ξενοδοχείων (να αντικατασταθεί με την πραγματική υλοποίηση)
 function fetchHotelData(city, checkIn, checkOut, guests) {
-    // Replace with your API call or data fetching logic
+    // Να αντικατασταθεί με την κλήση του API
     return fetch(`https://api.example.com/hotels?city=${city}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`)
         .then(response => response.json());
 }
 
-// Example function to display hotel results
+// Παράδειγμα συνάρτησης για την εμφάνιση των ξενοδοχείων
 function displayResults(hotels) {
-    resultsContainer.innerHTML = ''; // Clear previous results
+    resultsContainer.innerHTML = ''; // Καθαρισμός των προηγούμενων αποτελεσμάτων
     hotels.forEach(hotel => {
         const hotelElement = document.createElement('div');
         hotelElement.innerHTML = `
@@ -46,24 +46,24 @@ function displayResults(hotels) {
 }
 
 document.getElementById('roomPreferences').addEventListener('submit', function (event) {
-    event.preventDefault(); // Prevent default form submission
+    event.preventDefault(); // Ακύρωση της προεπιλεγμένης υποβολής της φόρμας
 
-    // Get form data
+    // Ανάγνωση των στοιχείων της φόρμας
     const roomName = document.getElementById('roomName').value;
     const roomId = document.getElementById('roomId').value;
     const availability = document.getElementById('availability').value;
-    // ... other features (roomSize, view, breakfast, etc.)
+    // ... υπόλοιπα χαρακτηριστικά (roomSize, view, breakfast κ.λπ.)
 
-    // Create a JavaScript object to store room data
+    // Αντικείμενο JavaScript με τα στοιχεία του δωματίου
     const roomData = {
         name: roomName,
         id: roomId,
         available: availability,
-        // ... other features
+        // ... υπόλοιπα χαρακτηριστικά
     };
 
-    // Send the room data to the server (e.g., using AJAX or a form submission)
-    // For example, using Fetch API:
+    // Αποστολή των στοιχείων στον διακομιστή (π.χ. με AJAX ή υποβολή φόρμας)
+    // Για παράδειγμα, με το Fetch API:
     fetch('/create-room', {
         method: 'POST',
         headers: {
@@ -73,11 +73,11 @@ document.getElementById('roomPreferences').addEventListener('submit', function (
     })
         .then(response => response.json())
         .then(data => {
-            // Handle the server response (e.g., display success message, redirect)
+            // Διαχείριση της απάντησης (π.χ. μήνυμα επιτυχίας, ανακατεύθυνση)
             console.log(data);
         })
         .catch(error => {
             console.error('Error creating room:', error);
-            // Display an error message to the user
+            // Εμφάνιση μηνύματος λάθους στον χρήστη
         });
 });

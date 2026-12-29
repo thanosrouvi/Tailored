@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Tailored.Models; // For the User model
+using Tailored.Models; // Για το μοντέλο User
 using System;
-using System.Linq; // Add this for LINQ methods like FirstOrDefault
+using System.Linq; // Για μεθόδους LINQ όπως η FirstOrDefault
 using Tailored.Views.Data;
+using Microsoft.AspNetCore.Identity;
 
 namespace Tailored.Controllers
 {
@@ -29,39 +30,47 @@ namespace Tailored.Controllers
                 ModelState.AddModelError("VerifyPassword", "Password and Verify Password do not match.");
                 return View("~/Views/Home/Signuppage.cshtml", user);
             }
-            // Check if the user already exists
+            // Έλεγχος αν ο χρήστης υπάρχει ήδη
             var existingUser = _context.User.FirstOrDefault(u => u.Username == user.Username);
             if (existingUser != null)
             {
                 ModelState.AddModelError("Username", "Username already exists.");
                 return View("~/Views/Home/Signuppage.cshtml", user);
             }
+            var passwordHasher = new PasswordHasher<User>();
+            user.Password = passwordHasher.HashPassword(user, user.Password);
 
-            // Save the new user to the database
             _context.User.Add(user);
             _context.SaveChanges();
 
-            // Retrieve the user ID and store it in the session
+            // Το ID του χρήστη αποθηκεύεται στο session
             var createdUser = _context.User.FirstOrDefault(u => u.Username == user.Username);
             if (createdUser != null)
             {
                 HttpContext.Session.SetInt32("UserID", createdUser.ID);
+                HttpContext.Session.SetString("IsHotelier", createdUser.IsHotelier.ToString());
             }
 
-            // Redirect to the questionnaire page
+            // Μετάβαση στο ερωτηματολόγιο
             return RedirectToAction("questionnaire", "Home");
         }
 
        [HttpPost]
 public IActionResult Login([FromForm] string username, [FromForm] string password)
 {
-    var user = _context.User.FirstOrDefault(u => u.Username == username && u.Password == password);
+        var user = _context.User.FirstOrDefault(u => u.Username == username);
+
     if (user != null)
     {
-        // Store the user ID in the session
-        HttpContext.Session.SetInt32("UserID", user.ID);
+        var passwordHasher = new PasswordHasher<User>();
+        var result = passwordHasher.VerifyHashedPassword(user, user.Password, password);
 
-        return RedirectToAction("Dashboard", "Home");
+        if (result == PasswordVerificationResult.Success)
+        {
+            HttpContext.Session.SetInt32("UserID", user.ID);
+            HttpContext.Session.SetString("IsHotelier", user.IsHotelier.ToString());
+            return RedirectToAction("Dashboard", "Home");
+        }
     }
 
     ViewBag.Error = "Invalid username or password";

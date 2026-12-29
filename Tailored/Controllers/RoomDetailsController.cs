@@ -40,7 +40,7 @@ namespace Tailored.Controllers
                 RoomImagePaths = room.RoomImages?.Select(img => img.ImagePath).ToList()
             };
 
-            return View("~/Views/Home/RoomDetails.cshtml", roomDto);
+            return View("RoomDetails.cshtml", roomDto);
 
         }
     }

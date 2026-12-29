@@ -1,5 +1,7 @@
-﻿using Azure.Core;
+﻿using System.Data;
+using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Tailored.DTOs;
 using Tailored.Models;
 using Tailored.Views.Data;
@@ -9,14 +11,15 @@ namespace Tailored.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class RoomController : ControllerBase
+    public class RoomController : Controller
     {
-        private readonly ILogger<RoomController> _logger;
+        private readonly ILogger<RoomController> _logger;                                                   
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _env;
+        
         [HttpGet("{id}")]
         public IActionResult GetRoom(int id)
-        {
+        {   
             var room = _context.Room.Include(r => r.RoomImages).FirstOrDefault(r => r.ID == id);
             if (room == null)
             {
@@ -32,26 +35,47 @@ namespace Tailored.Controllers
 
             return Ok(roomDto);
         }
+        
         public RoomController(AppDbContext context, IWebHostEnvironment env, ILogger<RoomController> logger)
         {
             _context = context;
             _env = env;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger)); // Fix logger assignment
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
 
+        private bool IsCurrentUserHotelier()
+        {
+            return HttpContext.Session.GetString("IsHotelier") == "True";
         }
 
         [HttpPost("Create")]
-        public async Task<IActionResult> Create([FromForm] Room room, [FromForm] List<IFormFile> roomImages, [FromForm] int userId, [FromForm] string HotelName, [FromForm] DateTime startDate, [FromForm] DateTime endDate)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([FromForm] Room room, [FromForm] List<IFormFile> roomImages, [FromForm] string HotelName, [FromForm] DateTime startDate, [FromForm] DateTime endDate)
         {
-            if (roomImages == null || !roomImages.Any())
+            if (!IsCurrentUserHotelier())
             {
-                return BadRequest(new { Message = "RoomImages are required." });
+                TempData["FailMessage"] = "Only hoteliers can create rooms.";
+                return RedirectToAction("Dashboard", "Home");
             }
 
-            var hotel = _context.Hotel.FirstOrDefault(h => h.HotelName == HotelName && h.UserId == userId);
-            if (hotel == null)
-                return NotFound("Hotel not found or does not belong to user.");
+            if (!ModelState.IsValid)
+            {
+                TempData["FailMessage"] = "Please correct the errors and try again.";
+                return RedirectToAction("Roomcreation", "Home");
+            }
 
+            if (roomImages == null || !roomImages.Any())
+            {
+                TempData["FailMessage"] = "Room Images are required.";
+                return RedirectToAction("Roomcreation", "Home");
+            }
+
+            var userId = HttpContext.Session.GetInt32("UserID"); // Πάντα ο συνδεδεμένος χρήστης, ποτέ από τη φόρμα
+            var hotel = await _context.Hotel.FirstOrDefaultAsync(h => h.HotelName == HotelName && h.UserId == userId);
+            if (hotel == null) { 
+                TempData["FailMessage"] = "Hotel not found or does not belong to user.";
+                return RedirectToAction("Roomcreation", "Home");
+            }
             room.HotelId = hotel.HotelId;
 
             if (roomImages != null && roomImages.Any())
@@ -77,50 +101,81 @@ namespace Tailored.Controllers
                 }
             }
 
-            // Add room availability
             room.RoomAvailabilities = new List<RoomAvailability>
-    {
-        new RoomAvailability
-        {
-            StartDate = startDate,
-            EndDate = endDate
-        }
-    };
+            {
+                new RoomAvailability
+                {
+                    StartDate = startDate,
+                    EndDate = endDate
+                }
+            };
 
             _context.Room.Add(room);
             await _context.SaveChangesAsync();
-
-            return Ok(new { Message = "Room created successfully", Room = room });
+            TempData["SuccessMessage"] = "Room created successfully!";
+            return RedirectToAction("Roomcreation", "Home");
         }
 
-
         [HttpPost("Edit")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
-    [FromForm] int id, // Accept the ID as a separate parameter
-    [FromForm] Room room,
-    [FromForm] List<IFormFile> roomImages,
-    [FromForm] int userId,
-    [FromForm] string HotelName,
-    [FromForm] DateTime startDate,
-    [FromForm] DateTime endDate)
+            [FromForm] Room room,
+            [FromForm] List<IFormFile> roomImages,
+            [FromForm] string HotelName,
+            [FromForm] DateTime startDate,
+            [FromForm] DateTime endDate)
         {
-            // Validate that the hotel exists and belongs to the user
-            var hotel = _context.Hotel.FirstOrDefault(h => h.HotelName == HotelName && h.UserId == userId);
-            if (hotel == null)
-                return NotFound("Hotel not found or does not belong to the user.");
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can edit rooms.";
+                return RedirectToAction("Dashboard", "Home");
+            }
 
-            // Find the existing room by ID
-            var existingRoom = _context.Room
+            // Έλεγχος αν δόθηκε όνομα δωματίου (βασικός έλεγχος ότι η φόρμα συμπληρώθηκε)
+            if (string.IsNullOrWhiteSpace(room.RoomName))
+            {
+                TempData["FailMessage"] = "Room name is required.";
+                return RedirectToAction("Roomediting", "Home");
+            }
+
+            // Έλεγχος αν δόθηκε όνομα ξενοδοχείου
+            if (string.IsNullOrWhiteSpace(HotelName))
+            {
+                TempData["FailMessage"] = "Hotel name is required.";
+                return RedirectToAction("Roomediting", "Home");
+            }
+
+            // Έλεγχος ότι το ξενοδοχείο υπάρχει και ανήκει στον χρήστη
+            var userId = HttpContext.Session.GetInt32("UserID"); // Πάντα ο συνδεδεμένος χρήστης, ποτέ από τη φόρμα
+            var hotel = await _context.Hotel.FirstOrDefaultAsync(h => h.HotelName == HotelName && h.UserId == userId);
+            if (hotel == null)
+            {
+                TempData["FailMessage"] = "Hotel not found or does not belong to user.";
+                return RedirectToAction("Roomediting", "Home");
+            }
+
+            // Εύρεση του δωματίου με το όνομά του, μόνο μέσα στο ξενοδοχείο του χρήστη.
+            // Έτσι δεν αλλάζει δωμάτιο άλλου ξενοδόχου που τυχαίνει να έχει το ίδιο όνομα.
+            var existingRoom = await _context.Room
                 .Include(r => r.RoomImages)
                 .Include(r => r.RoomAvailabilities)
-                .FirstOrDefault(r => r.RoomName == room.RoomName);
-
+                .Include(r => r.Hotel)
+                .FirstOrDefaultAsync(r => r.RoomName == room.RoomName && r.HotelId == hotel.HotelId);
 
             if (existingRoom == null)
-                return NotFound("Room not found.");
+            {
+                TempData["FailMessage"] = "Room not found by name for this hotel.";
+                return RedirectToAction("Roomediting", "Home");
+            }
 
-            // Update room details
-            existingRoom.RoomName = room.RoomName;
+            // Επιβεβαίωση ότι το δωμάτιο ανήκει σε ξενοδοχείο του χρήστη
+            if (existingRoom.Hotel?.UserId != userId)
+            {
+                TempData["FailMessage"] = "You don't have permission to edit this room.";
+                return RedirectToAction("Roomediting", "Home");
+            }
+
+            // Ενημέρωση των στοιχείων του δωματίου
             existingRoom.RoomAbout = room.RoomAbout;
             existingRoom.RoomSize = room.RoomSize;
             existingRoom.ViewOfTheRoom = room.ViewOfTheRoom;
@@ -135,8 +190,10 @@ namespace Tailored.Controllers
             existingRoom.PartyAllowance = room.PartyAllowance;
             existingRoom.NumberOfPeople = room.NumberOfPeople;
             existingRoom.Price = room.Price;
+            existingRoom.HotelId = hotel.HotelId; // Ενημέρωση του ξενοδοχείου, αν άλλαξε
 
-            // Update room availability
+            // Ενημέρωση της διαθεσιμότητας. Αλλάζει η υπάρχουσα εγγραφή αντί να αντικατασταθεί
+            // η συλλογή, ώστε το EF Core να παρακολουθεί σωστά τις αλλαγές.
             var existingAvailability = existingRoom.RoomAvailabilities.FirstOrDefault();
             if (existingAvailability != null)
             {
@@ -145,20 +202,18 @@ namespace Tailored.Controllers
             }
             else
             {
-                existingRoom.RoomAvailabilities = new List<RoomAvailability>
-        {
-            new RoomAvailability
-            {
-                StartDate = startDate,
-                EndDate = endDate
-            }
-        };
+                existingRoom.RoomAvailabilities.Add(new RoomAvailability
+                {
+                    StartDate = startDate,
+                    EndDate = endDate
+                });
             }
 
-            // Handle uploaded images
+            // Διαχείριση φωτογραφιών (μόνο αν ανέβηκαν νέες)
             if (roomImages != null && roomImages.Any())
             {
-                foreach (var image in existingRoom.RoomImages)
+                // Διαγραφή των παλιών φωτογραφιών
+                foreach (var image in existingRoom.RoomImages.ToList())
                 {
                     var fullPath = Path.Combine(_env.ContentRootPath, "wwwroot", image.ImagePath.TrimStart('/'));
                     if (System.IO.File.Exists(fullPath))
@@ -166,6 +221,7 @@ namespace Tailored.Controllers
                 }
                 existingRoom.RoomImages.Clear();
 
+                // Προσθήκη των νέων φωτογραφιών
                 foreach (var image in roomImages)
                 {
                     var imagePath = Path.Combine("wwwroot/uploads", Guid.NewGuid() + Path.GetExtension(image.FileName));
@@ -185,35 +241,42 @@ namespace Tailored.Controllers
                 }
             }
 
-            // Save changes to the database
+            // Αποθήκευση των αλλαγών στη βάση
             _context.Room.Update(existingRoom);
             await _context.SaveChangesAsync();
 
-            return Ok(new { Message = "Room updated successfully", Room = existingRoom });
+            TempData["SuccessMessage"] = "Room Edited successfully!";
+            return RedirectToAction("Roomediting", "Home");
         }
 
-
         [HttpPost("Delete")]
-        public IActionResult Delete([FromForm] string roomName, [FromForm] int userId)
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete([FromForm] string roomName)
         {
-            // Find the room by name and include its images
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can delete rooms.";
+                return RedirectToAction("Dashboard", "Home");
+            }
+
+            var userId = HttpContext.Session.GetInt32("UserID"); // Πάντα ο συνδεδεμένος χρήστης, ποτέ από τη φόρμα
             var room = _context.Room
-                .Include(r => r.RoomImages) // Eagerly load RoomImages
-                .Include(r => r.Hotel)      // Eagerly load Hotel for validation
+                .Include(r => r.RoomImages)
+                .Include(r => r.Hotel)
                 .FirstOrDefault(r => r.RoomName == roomName);
 
             if (room == null)
             {
-                return NotFound("Room not found.");
+                TempData["FailMessage"] = "Room not found.";
+                return RedirectToAction("Roomdelete", "Home");
             }
 
-            // Validate that the user owns the hotel associated with the room
             if (room.Hotel == null || room.Hotel.UserId != userId)
             {
-                return Unauthorized("You do not have permission to delete this room.");
+                TempData["FailMessage"] = "Room does not belong to user.";
+                return RedirectToAction("Roomdelete", "Home");
             }
 
-            // Delete associated room images
             if (room.RoomImages != null)
             {
                 foreach (var image in room.RoomImages)
@@ -226,72 +289,112 @@ namespace Tailored.Controllers
                 }
             }
 
-            // Remove the room from the database
             _context.Room.Remove(room);
             _context.SaveChanges();
 
-            return Ok(new { Message = "Room deleted successfully." });
+            TempData["SuccessMessage"] = "Room deleted successfully!";
+            return RedirectToAction("Roomdelete", "Home");
         }
 
         [HttpPost("BookRoom")]
-        public IActionResult PurchaseRoom([FromForm] int roomId, [FromForm] DateTime startDate, [FromForm] DateTime endDate, [FromForm] int userId)
+        public IActionResult BookRoom([FromForm] int roomId, [FromForm] DateTime startDate, [FromForm] DateTime endDate)
         {
-            // Log all received values
-            _logger.LogInformation("Received parameters: roomId={roomId}, startDate={startDate}, endDate={endDate}, userId={userId}");
+            // Ο χρήστης προκύπτει πάντα από το session, ποτέ από τη φόρμα
+            var userId = HttpContext.Session.GetInt32("UserID");
+            if (userId == null)
+            {
+                return Unauthorized("User is not logged in.");
+            }
+
+            _logger.LogInformation("Booking request: roomId={roomId}, startDate={startDate}, endDate={endDate}, userId={userId}", roomId, startDate, endDate, userId);
+
+            // Επιστροφή στη σελίδα του δωματίου, για να δει ο χρήστης το μήνυμα
+            IActionResult Fail(string message)
+            {
+                TempData["FailMessage"] = message;
+                return RedirectToAction("RoomDetails", "Home", new
+                {
+                    id = roomId,
+                    startDate = startDate.ToString("yyyy-MM-dd"),
+                    endDate = endDate.ToString("yyyy-MM-dd")
+                });
+            }
 
             if (startDate == default || endDate == default || startDate > endDate)
             {
-                _logger.LogWarning("Invalid dates received: startDate={startDate}, endDate={endDate}");
-                return BadRequest(new { Message = "Invalid booking request. Please provide valid dates." });
+                return Fail("Invalid booking request. Please provide valid dates.");
             }
+
+            startDate = startDate.Date;
+            endDate = endDate.Date;
 
             try
             {
-                // Validate the room ID and date range
-                var roomAvailability = _context.RoomAvailabilities
-                    .FirstOrDefault(ra => ra.RoomId == roomId && ra.StartDate <= startDate && ra.EndDate >= endDate);
-
-                if (roomAvailability == null)
+                // Λόγω της αυτόματης επανάληψης (Program.cs), οι συναλλαγές πρέπει να εκτελούνται μέσα σε execution strategy
+                var error = _context.Database.CreateExecutionStrategy().Execute(() =>
                 {
-                    _logger.LogWarning("Room not available: roomId={roomId}, startDate={startDate}, endDate={endDate}");
-                    return NotFound(new { Message = "Room is not available for the selected dates." });
+                    _context.ChangeTracker.Clear();
+                    using var transaction = _context.Database.BeginTransaction(IsolationLevel.ReadCommitted);
+
+                    // Κλείδωμα του δωματίου: οι ταυτόχρονες κρατήσεις του περιμένουν η μία την άλλη
+                    var room = _context.Room
+                        .FromSqlInterpolated($"SELECT * FROM `Room` WHERE `ID` = {roomId} FOR UPDATE")
+                        .AsEnumerable()
+                        .FirstOrDefault();
+                    if (room == null)
+                    {
+                        return "Room not found.";
+                    }
+
+                    var isOffered = _context.RoomAvailabilities
+                        .Any(ra => ra.RoomId == roomId && ra.StartDate.Date <= startDate && ra.EndDate.Date >= endDate);
+                    if (!isOffered)
+                    {
+                        return "Room is not available for the selected dates.";
+                    }
+
+                    // Ίδιος κανόνας επικάλυψης με την αναζήτηση
+                    var isBooked = _context.Booking
+                        .Any(b => b.RoomId == roomId && b.StartDate.Date <= endDate && b.EndDate.Date >= startDate);
+                    if (isBooked)
+                    {
+                        return "Room is already booked for the selected dates.";
+                    }
+
+                    var user = _context.User.FirstOrDefault(u => u.ID == userId);
+                    if (user == null)
+                    {
+                        return "User not found.";
+                    }
+
+                    _context.Booking.Add(new Booking
+                    {
+                        RoomId = roomId,
+                        UserId = user.ID,
+                        StartDate = startDate,
+                        EndDate = endDate,
+                        BookingDate = DateTime.UtcNow
+                    });
+                    user.Level += 0.20;
+                    _context.SaveChanges();
+                    transaction.Commit();
+                    return null;
+                });
+
+                if (error != null)
+                {
+                    _logger.LogWarning("Booking rejected for roomId={roomId}: {error}", roomId, error);
+                    return Fail(error);
                 }
 
-                // Check if the user exists
-                var user = _context.User.FirstOrDefault(u => u.ID == userId);
-                if (user == null)
-                {
-                    _logger.LogWarning("User not found: userId={userId}", userId);
-                    return NotFound(new { Message = "User not found." });
-                }
-
-                // Create a new booking record
-                var booking = new Booking
-                {
-                    RoomId = roomId,
-                    UserId = userId,
-                    StartDate = startDate,
-                    EndDate = endDate,
-                    BookingDate = DateTime.UtcNow
-                };
-
-                // Add the booking to the database
-                _context.Booking.Add(booking);
-                _context.SaveChanges();
-
-                _logger.LogInformation("Room booking successful for roomId={roomId}, userId={userId}");
-                return Ok(new { Message = "Room booked successfully.", BookingId = booking.ID });
+                TempData["SuccessMessage"] = "Room booked successfully!";
+                return RedirectToAction("Dashboard", "Home");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error occurred while booking the room.");
-                return StatusCode(500, new { Message = "An error occurred while booking the room." });
+                return Fail("An error occurred while booking the room.");
             }
         }
-
-
-
-
     }
-
 }

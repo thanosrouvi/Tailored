@@ -1,5 +1,5 @@
 ﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+    Περισσότερα για την ενεργοποίηση του MVC σε κενά project: https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 
 @model Tailored.Models.User
@@ -16,7 +16,8 @@
             </svg>
         </button>
     </Header>
-    <div class="name">
+<div class="back">
+<div class="name">
         <div class="signup-container">
             <h2 class="signup-title">Sign up</h2>
             <form id="registerForm" asp-action="SignUp" asp-controller="Auth" method="post">
@@ -42,31 +43,34 @@
                     <input asp-for="Mail" class="form-control" />
                     <span asp-validation-for="Mail" class="text-danger"></span>
                 </div>
-                <div class="form-group">
-                    <label asp-for="Address" class="control-label"></label>
-                    <input asp-for="Address" class="form-control" />
-                    <span asp-validation-for="Address" class="text-danger"></span>
-                </div>
-                <div class="form-group">
-                    <label asp-for="Phone" class="control-label"></label>
-                    <input asp-for="Phone" class="form-control" />
-                    <span asp-validation-for="Phone" class="text-danger"></span>
-                </div>
+               <div class="d-flex justify-content-between">
+                   <div class="form-group">
+                        <label asp-for="Address" class="control-label"></label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="Phone" class="control-label"></label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+               </div>
                 <div class="form-group">
                     <label asp-for="Dob" class="control-label"></label>
                     <input asp-for="Dob" class="form-control" type="date" max="@DateTime.Now.AddYears(-18).ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="Dob" class="text-danger"></span>
                 </div>
-
-                <div class="form-group">
-                    <label asp-for="Gender" class="control-label"></label>
-                    <input asp-for="Gender" class="form-control" />
-                    <span asp-validation-for="Gender" class="text-danger"></span>
-                </div>
-                <div class="form-group">
-                    <label asp-for="Ethnicity" class="control-label"></label>
-                    <input asp-for="Ethnicity" class="form-control" />
-                    <span asp-validation-for="Ethnicity" class="text-danger"></span>
+                <div class="d-flex justify-content-between">
+                    <div class="form-group">
+                        <label asp-for="Gender" class="control-label"></label>
+                        <input asp-for="Gender" class="form-control" />
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+                    <div class="form-group form-check">
+                        <input asp-for="IsHotelier" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsHotelier" class="form-check-label">Register as a Hotelier (manage hotels &amp; rooms)</label>
+                        <span asp-validation-for="IsHotelier" class="text-danger"></span>
+                    </div>
                 </div>
                 <div class="form-group">
                     <input type="submit" value="Sign Up" class="btn btn-primary" />
@@ -74,5 +78,17 @@
             </form>
         </div>
     </div>
-    
+   </div>
+   <footer class="bg-dark text-light py-4 mt-auto">
+    <div class="d-flex justify-content-around align-items-end">
+        <!-- Σχετικά -->
+        <div>
+            <h5>About Us</h5>
+            <p>Your trusted platform for finding and booking tailored hotel rooms with ease and confidence.</p>
+        </div>
+        <div>
+            <p class="mt-3">&copy; 2025 Tailored Hotel App. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
 }

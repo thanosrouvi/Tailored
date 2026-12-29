@@ -296,15 +296,14 @@ namespace Tailored.Migrations
                     b.Property<DateTime?>("Dob")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<string>("Ethnicity")
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
-
                     b.Property<int?>("Gender")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Level")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsHotelier")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<double?>("Level")
+                        .HasColumnType("double");
 
                     b.Property<string>("Mail")
                         .IsRequired()
@@ -321,11 +320,6 @@ namespace Tailored.Migrations
                         .HasColumnType("varchar(255)");
 
                     b.Property<string>("Username")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("VerifyPassword")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");

@@ -3,10 +3,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Tailored.Models
 {
-    public class User // ✅ rename class to 'User' with capital U
+    public class User // ✅ μετονομασία της κλάσης σε 'User' με κεφαλαίο U
     {
         [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)] // ✅ auto-increment
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)] // ✅ αυτόματη αύξηση
         public int ID { get; set; }
 
         [MaxLength(255)]
@@ -14,10 +14,11 @@ namespace Tailored.Models
 
         [MaxLength(255)]
         public string Password { get; set; }
+        [NotMapped] // Μόνο για τον έλεγχο της φόρμας εγγραφής, δεν αποθηκεύεται στη βάση
         [MaxLength(255)]
         public string VerifyPassword { get; set; }
 
-        public int? Level { get; set; }
+        public double? Level { get; set; }
 
         [MaxLength(255)]
         public string Mail { get; set; }
@@ -32,8 +33,7 @@ namespace Tailored.Models
 
         public Gender? Gender { get; set; }
 
-        [MaxLength(255)]
-        public string? Ethnicity { get; set; }
+        public bool IsHotelier { get; set; }
     }
 
     public enum Gender

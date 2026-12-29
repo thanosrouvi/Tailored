@@ -6,7 +6,7 @@ namespace Tailored.Models
 {
     public class Preference
     {
-        [Key] // The ID serves as both the primary key and foreign key
+        [Key] // Το ID είναι το πρωτεύον κλειδί
         public int ID { get; set; }
 
         [MaxLength(255)]
@@ -32,11 +32,11 @@ namespace Tailored.Models
 
         public string PartyAllowance { get; set; }
 
-        // Foreign key property
+        // Ξένο κλειδί
         [ForeignKey("User")]
         public int UserID { get; set; }
 
-        // Navigation property
+        // Ιδιότητα πλοήγησης
         [ValidateNever]
         public User User { get; set; }
     }

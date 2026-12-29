@@ -1,4 +1,4 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿// Δείτε την τεκμηρίωση στο https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+// για το πώς ρυθμίζεται η ομαδοποίηση και η συμπίεση των στατικών αρχείων.
 
-// Write your JavaScript code.
+// Εδώ γράφεται ο κώδικας JavaScript.

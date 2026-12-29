@@ -48,7 +48,7 @@ namespace Tailored.Models
         public int NumberOfPeople { get; set; }
         public decimal Price { get; set; }
 
-        // Optional navigation property
+        // Προαιρετική ιδιότητα πλοήγησης
         [ValidateNever]
         public Hotel Hotel { get; set; }
         [ValidateNever]

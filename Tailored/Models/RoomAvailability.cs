@@ -9,12 +9,12 @@ public class RoomAvailability
     public int ID { get; set; }
 
     [ForeignKey("Room")]
-    public int RoomId { get; set; } // Foreign key to the Room table
+    public int RoomId { get; set; } // Ξένο κλειδί προς τον πίνακα Room
 
-    public DateTime StartDate { get; set; } // Start date of availability
-    public DateTime EndDate { get; set; } // End date of availability
+    public DateTime StartDate { get; set; } // Έναρξη διαθεσιμότητας
+    public DateTime EndDate { get; set; } // Λήξη διαθεσιμότητας
 
-    // Navigation property
+    // Ιδιότητα πλοήγησης
     public Room Room { get; set; }
 }
 

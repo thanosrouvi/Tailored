@@ -18,7 +18,7 @@ namespace Tailored.Models
 
         public string Description { get; set; }
 
-        // Optional: Navigation property (if you want to set up relationship)
+        // Προαιρετικό: ιδιότητα πλοήγησης για τη σχέση με τον User
         [ValidateNever]
         public User User { get; set; }
     }

@@ -1,8 +1,9 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tailored.DTOs;
 using Taliored.Models;
+using Newtonsoft.Json;
 using System.Linq;
 using Tailored.Views.Data;
 using Microsoft.AspNetCore.Authentication;
@@ -13,11 +14,19 @@ namespace Taliored.Controllers
     {
         private readonly AppDbContext _context;
         private readonly ILogger<HomeController> _logger;
+        private readonly IHttpClientFactory _clientFactory;
 
-        public HomeController(AppDbContext context, ILogger<HomeController> logger)
+
+        public HomeController(AppDbContext context, ILogger<HomeController> logger, IHttpClientFactory clientFactory)
         {
             _context = context;
             _logger = logger;
+            _clientFactory = clientFactory;
+        }
+
+        private bool IsCurrentUserHotelier()
+        {
+            return HttpContext.Session.GetString("IsHotelier") == "True";
         }
 
         [HttpGet]
@@ -59,6 +68,12 @@ namespace Taliored.Controllers
                 return Unauthorized("User is not logged in.");
             }
 
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can create hotels.";
+                return RedirectToAction("Dashboard");
+            }
+
             ViewData["UserID"] = userId;
             return View();
         }
@@ -70,6 +85,12 @@ namespace Taliored.Controllers
             if (userId == null)
             {
                 return Unauthorized("User is not logged in.");
+            }
+
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can edit hotels.";
+                return RedirectToAction("Dashboard");
             }
 
             ViewData["UserID"] = userId;
@@ -98,6 +119,12 @@ namespace Taliored.Controllers
                 return Unauthorized("User is not logged in.");
             }
 
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can edit rooms.";
+                return RedirectToAction("Dashboard");
+            }
+
             ViewData["UserID"] = userId;
             return View();
         }
@@ -109,6 +136,12 @@ namespace Taliored.Controllers
             if (userId == null)
             {
                 return Unauthorized("User is not logged in.");
+            }
+
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can create rooms.";
+                return RedirectToAction("Dashboard");
             }
 
             ViewData["UserID"] = userId;
@@ -124,6 +157,12 @@ namespace Taliored.Controllers
                 return Unauthorized("User is not logged in.");
             }
 
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can delete rooms.";
+                return RedirectToAction("Dashboard");
+            }
+
             ViewData["UserID"] = userId;
             return View();
         }
@@ -137,6 +176,12 @@ namespace Taliored.Controllers
                 return Unauthorized("User is not logged in.");
             }
 
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can delete hotels.";
+                return RedirectToAction("Dashboard");
+            }
+
             ViewData["UserID"] = userId;
             return View();
         }
@@ -147,74 +192,198 @@ namespace Taliored.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
-        [HttpGet("AvailableRooms")]
-        public IActionResult GetAvailableRooms([FromQuery] string location, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int numPeople, [FromQuery] int userId)
+        [HttpGet]
+        public IActionResult GetAvailableRooms([FromQuery] string location, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int numPeople)
         {
-            if (string.IsNullOrEmpty(location) || startDate == default || endDate == default || numPeople <= 0 || userId <= 0)
+            // Ο χρήστης προκύπτει πάντα από το session, ποτέ από το αίτημα
+            var userId = HttpContext.Session.GetInt32("UserID");
+            if (userId == null)
             {
-                return BadRequest("Invalid search parameters.");
+                return Unauthorized("User is not logged in.");
             }
 
-            // Retrieve user preferences
-            var userPreferences = _context.Preference.FirstOrDefault(p => p.ID == userId);
+            if (string.IsNullOrEmpty(location) || startDate == default || endDate == default || numPeople <= 0)
+            {
+                TempData["FailMessage"] = "Invalid search parameters.";
+                return RedirectToAction("Dashboard");
+            }
+
+            var userPreferences = _context.Preference.FirstOrDefault(p => p.UserID == userId);
             if (userPreferences == null)
             {
-                return NotFound("User preferences not found.");
+                TempData["FailMessage"] = "User preferences not found.";
+                return RedirectToAction("Dashboard");
             }
 
-            Console.WriteLine($"User Preferences: {userPreferences}");
-
-            // Normalize startDate and endDate to only include the date part
             startDate = startDate.Date;
             endDate = endDate.Date;
 
-            // Query to exclude rooms with overlapping bookings
             var availableRooms = _context.Room
                 .Include(r => r.RoomAvailabilities)
                 .Include(r => r.Hotel)
+                .Include(r => r.RoomImages)
                 .Where(r =>
                     r.Hotel.Location.ToLower().Contains(location.ToLower()) &&
                     r.NumberOfPeople >= numPeople &&
                     r.RoomAvailabilities.Any(ra =>
                         ra.StartDate.Date <= startDate && ra.EndDate.Date >= endDate
                     ) &&
-                    !_context.Booking.Any(b =>
-                        b.RoomId == r.ID &&
-                        b.StartDate.Date <= endDate &&
-                        b.EndDate.Date >= startDate
-                    )
+                    !_context.Booking
+                        .Where(b => b.StartDate.Date <= endDate && b.EndDate.Date >= startDate)
+                        .Select(b => b.RoomId)
+                        .Contains(r.ID)
                 )
+                .Select(r => new
+                {
+                    Room = r,
+                    PreferenceScore = (
+                        (r.RoomSize == userPreferences.RoomSize ? 1 : 0) +
+                        (r.ViewOfTheRoom == userPreferences.ViewOfTheRoom ? 1 : 0) +
+                        (r.Parking == userPreferences.Parking ? 1 : 0) +
+                        (r.Breakfast == userPreferences.Breakfast ? 1 : 0) +
+                        (r.Accessibility == userPreferences.Accessibility ? 1 : 0) +
+                        (r.Fireplace == userPreferences.Fireplace ? 1 : 0) +
+                        (r.Jacuzzi == userPreferences.Jacuzzi ? 1 : 0) +
+                        (r.Pool == userPreferences.Pool ? 1 : 0) +
+                        (r.Diner == userPreferences.Diner ? 1 : 0) +
+                        (r.Balcony == userPreferences.Balcony ? 1 : 0) +
+                        (r.PartyAllowance == userPreferences.PartyAllowance ? 1 : 0)
+                    )
+                })
+                .OrderByDescending(r => r.PreferenceScore)
+                .ThenBy(r => r.Room.Price)
+                .ToList()
                 .Select(r => new RoomDto
                 {
-                    ID = r.ID,
-                    RoomName = r.RoomName,
-                    RoomAbout = r.RoomAbout,
-                    Price = r.Price,
-                    NumberOfPeople = r.NumberOfPeople,
-                    HotelName = r.Hotel.HotelName,
-                    Location = r.Hotel.Location,
-                    RoomImagePaths = r.RoomImages.Select(ri => ri.ImagePath).ToList()
+                    ID = r.Room.ID,
+                    RoomName = r.Room.RoomName,
+                    RoomAbout = r.Room.RoomAbout,
+                    Price = r.Room.Price,
+                    NumberOfPeople = r.Room.NumberOfPeople,
+                    HotelName = r.Room.Hotel.HotelName,
+                    Location = r.Room.Hotel.Location,
+                    RoomImagePaths = r.Room.RoomImages.Select(img => img.ImagePath).ToList()
                 })
                 .ToList();
 
             if (!availableRooms.Any())
             {
-                return View("Results", new List<RoomDto>()); // Return an empty list to the Results view
+                TempData["FailMessage"] = "No available rooms found.";
+                return RedirectToAction("Dashboard");
             }
 
-            return View("Results", availableRooms); // Pass the availableRooms to the Results view
+            return View("Results", availableRooms);
         }
-        public IActionResult Results()
+        [HttpGet("Home/Results")]
+        public IActionResult Results([FromQuery] string location, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int numPeople)
         {
+            // Ο χρήστης προκύπτει πάντα από το session, ποτέ από το αίτημα
             var userId = HttpContext.Session.GetInt32("UserID");
-
             if (userId == null)
             {
                 return Unauthorized("User is not logged in.");
             }
 
-            ViewData["UserID"] = userId;
-            return View();
+            if (string.IsNullOrEmpty(location) || startDate == default || endDate == default || numPeople <= 0)
+            {
+                TempData["FailMessage"] = "Invalid search parameters.";
+                return RedirectToAction("Dashboard");
+            }
+
+            var userPreferences = _context.Preference.FirstOrDefault(p => p.UserID == userId);
+            if (userPreferences == null)
+            {
+                TempData["FailMessage"] = "User preferences not found.";
+                return RedirectToAction("Dashboard");
+            }
+
+            startDate = startDate.Date;
+            endDate = endDate.Date;
+
+            var availableRooms = _context.Room
+                .Include(r => r.RoomAvailabilities)
+                .Include(r => r.Hotel)
+                .Include(r => r.RoomImages)
+                .Where(r =>
+                    r.Hotel.Location.ToLower().Contains(location.ToLower()) &&
+                    r.NumberOfPeople >= numPeople &&
+                    r.RoomAvailabilities.Any(ra =>
+                        ra.StartDate.Date <= startDate && ra.EndDate.Date >= endDate
+                    ) &&
+                    !_context.Booking
+                        .Where(b => b.StartDate.Date <= endDate && b.EndDate.Date >= startDate)
+                        .Select(b => b.RoomId)
+                        .Contains(r.ID)
+                )
+                .Select(r => new
+                {
+                    Room = r,
+                    PreferenceScore = (
+                        (r.RoomSize == userPreferences.RoomSize ? 1 : 0) +
+                        (r.ViewOfTheRoom == userPreferences.ViewOfTheRoom ? 1 : 0) +
+                        (r.Parking == userPreferences.Parking ? 1 : 0) +
+                        (r.Breakfast == userPreferences.Breakfast ? 1 : 0) +
+                        (r.Accessibility == userPreferences.Accessibility ? 1 : 0) +
+                        (r.Fireplace == userPreferences.Fireplace ? 1 : 0) +
+                        (r.Jacuzzi == userPreferences.Jacuzzi ? 1 : 0) +
+                        (r.Pool == userPreferences.Pool ? 1 : 0) +
+                        (r.Diner == userPreferences.Diner ? 1 : 0) +
+                        (r.Balcony == userPreferences.Balcony ? 1 : 0) +
+                        (r.PartyAllowance == userPreferences.PartyAllowance ? 1 : 0)
+                    )
+                })
+                .OrderByDescending(r => r.PreferenceScore)
+                .ThenBy(r => r.Room.Price)
+                .ToList()
+                .Select(r => new RoomDto
+                {
+                    ID = r.Room.ID,
+                    RoomName = r.Room.RoomName,
+                    RoomAbout = r.Room.RoomAbout,
+                    Price = r.Room.Price,
+                    NumberOfPeople = r.Room.NumberOfPeople,
+                    HotelName = r.Room.Hotel.HotelName,
+                    Location = r.Room.Hotel.Location,
+                    RoomImagePaths = r.Room.RoomImages.Select(img => img.ImagePath).ToList()
+                })
+                .ToList();
+
+            if (!availableRooms.Any())
+            {
+                TempData["FailMessage"] = "No available rooms found.";
+                return RedirectToAction("Dashboard");
+            }
+
+            return View("Results", availableRooms);
+        }
+
+        public IActionResult RoomDetails(int id, DateTime startDate, DateTime endDate)
+        {
+            var room = _context.Room
+                .Include(r => r.Hotel)
+                .Include(r => r.RoomImages)
+                .Include(r => r.RoomAvailabilities)
+                .FirstOrDefault(r => r.ID == id);
+
+            if (room == null)
+            {
+                return NotFound("Room not found.");
+            }
+
+            var roomDto = new RoomDto
+            {
+                ID = room.ID,
+                RoomName = room.RoomName,
+                RoomAbout = room.RoomAbout,
+                Price = room.Price,
+                NumberOfPeople = room.NumberOfPeople,
+                HotelName = room.Hotel.HotelName,
+                Location = room.Hotel.Location,
+                RoomImagePaths = room.RoomImages?.Select(img => img.ImagePath).ToList()
+            };
+
+            return View("RoomDetails", roomDto);
+
         }
         public IActionResult MyBooking()
         {
@@ -244,17 +413,15 @@ namespace Taliored.Controllers
                     })
                     .ToList();
 
-                if (!userBookings.Any())
-                {
-                    return NotFound(new { Message = "No bookings found for the current user." });
-                }
-
-                return View("MyBooking", userBookings); // Pass the bookings to the view
+                // Εμφανίζεται πάντα η σελίδα MyBooking, είτε υπάρχουν κρατήσεις είτε όχι.
+                // Η ίδια η σελίδα καλύπτει την περίπτωση που δεν υπάρχουν κρατήσεις.
+                return View("MyBooking", userBookings);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error occurred while fetching user bookings.");
-                return StatusCode(500, new { Message = "An error occurred while fetching bookings." });
+                TempData["FailMessage"] = "An error occurred while fetching bookings.";
+                return RedirectToAction("Dashboard", "Home");
             }
         }
         [HttpGet]

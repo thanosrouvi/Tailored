@@ -7,7 +7,7 @@ namespace Tailored.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class PreferenceController : ControllerBase
+    public class PreferenceController : Controller
     {
         private readonly AppDbContext _context;
         private readonly ILogger<PreferenceController> _logger;
@@ -19,19 +19,28 @@ namespace Tailored.Controllers
         }
 
         [HttpPost]
-        public IActionResult CreatePreference([FromForm] Preference preference, [FromForm] int UserID)
+        public IActionResult CreatePreference([FromForm] Preference preference)
         {
+            // Ο χρήστης προκύπτει πάντα από το session, ποτέ από τη φόρμα
+            var userId = HttpContext.Session.GetInt32("UserID");
+            if (userId == null)
+            {
+                return Unauthorized("User is not logged in.");
+            }
+
             if (ModelState.IsValid)
             {
                 
-                var user = _context.User.FirstOrDefault(u => u.ID == UserID);
+                var user = _context.User.FirstOrDefault(u => u.ID == userId);
 
                 if (user == null)
                 {
-                    return Unauthorized("The specified user does not exist.");
+                    TempData["FailMessage"] = "The specified user does not exist.";
+                    return RedirectToAction("questionnaire", "Home");
                 }
 
-                // Assign the user to the preference
+                // Σύνδεση των προτιμήσεων με τον χρήστη
+                preference.UserID = user.ID;
                 preference.User = user;
 
                 _context.Preference.Add(preference);
@@ -45,21 +54,29 @@ namespace Tailored.Controllers
         [HttpPost("EditPreference")]
         public IActionResult EditPreference([FromForm] Preference updatedPreference)
         {
+            // Ο χρήστης προκύπτει πάντα από το session, ποτέ από τη φόρμα
+            var userId = HttpContext.Session.GetInt32("UserID");
+            if (userId == null)
+            {
+                return Unauthorized("User is not logged in.");
+            }
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
             }
 
-            // Check if a preference with the given ID and UserID exists
+            // Εύρεση των προτιμήσεων του συνδεδεμένου χρήστη
             var existingPreference = _context.Preference
-                .FirstOrDefault(p => p.UserID == updatedPreference.UserID && p.UserID == updatedPreference.UserID);
+                .FirstOrDefault(p => p.UserID == userId);
 
             if (existingPreference == null)
             {
-                return NotFound("No preference found with the given ID for this user.");
+                TempData["FailMessage"] = "No preference found with the given ID for this user.";
+                return RedirectToAction("Dashboard", "Home");
             }
 
-            // Update fields (you can customize which fields are editable)
+            // Ενημέρωση των πεδίων που επιτρέπεται να αλλάξουν
             existingPreference.RoomSize = updatedPreference.RoomSize;
             existingPreference.ViewOfTheRoom = updatedPreference.ViewOfTheRoom;
             existingPreference.Parking = updatedPreference.Parking;
@@ -73,7 +90,7 @@ namespace Tailored.Controllers
             existingPreference.PartyAllowance = updatedPreference.PartyAllowance;
 
             _context.SaveChanges();
-
+            TempData["SuccessMessage"] = "Preference edited successfully!";
             return RedirectToAction("Dashboard", "Home");
         }
 

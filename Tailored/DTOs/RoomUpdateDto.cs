@@ -20,7 +20,7 @@ namespace Tailored.DTOs
 
         public bool IsAvailable { get; set; }
 
-        // Optional image file if user wants to update image
+        // Προαιρετικό αρχείο, αν ο χρήστης θέλει να αλλάξει τη φωτογραφία
         public IFormFile? Image { get; set; }
     }
 

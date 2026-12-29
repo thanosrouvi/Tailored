@@ -49,12 +49,9 @@ namespace Tailored.Controllers
                     })
                     .ToList();
 
-                if (!userBookings.Any())
-                {
-                    return NotFound(new { Message = "No bookings found for the current user." });
-                }
-
-                return Json(userBookings); // Return JSON instead of a view
+                // Επιστρέφει πάντα 200 OK με τη λίστα, ακόμα και αν είναι άδεια.
+                // Η σελίδα αποφασίζει τι θα δείξει όταν δεν υπάρχουν κρατήσεις, δεν γίνεται ανακατεύθυνση από το API.
+                return Ok(userBookings);
             }
             catch (Exception ex)
             {

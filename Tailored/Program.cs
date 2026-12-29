@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Tailored.Views.Data;
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -6,42 +6,49 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container
+// Προσθήκη υπηρεσιών στην εφαρμογή
 builder.Services.AddControllersWithViews();
-builder.Services.AddSession(); // Add session support
-builder.Services.AddAuthentication("CookieAuth") // Add authentication
+builder.Services.AddSession(); // Υποστήριξη session
+builder.Services.AddAuthentication("CookieAuth") // Αυθεντικοποίηση
     .AddCookie("CookieAuth", options =>
     {
-        options.LoginPath = "/Home/Logpage"; // Redirect to login page if not authenticated
-        options.LogoutPath = "/api/Preference/Logout"; // Define logout path
+        options.LoginPath = "/Home/Logpage"; // Αν δεν έχει συνδεθεί, πηγαίνει στη σύνδεση
+        options.LogoutPath = "/api/Preference/Logout"; // Διαδρομή αποσύνδεσης
     });
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(builder.Configuration.GetConnectionString("MySqlConn"),
-        new MySqlServerVersion(new Version(8, 0, 23))));
+    options.UseMySql(
+        builder.Configuration.GetConnectionString("MySqlConn"),
+        new MySqlServerVersion(new Version(8, 0, 46)),
+        mySqlOptions => mySqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(30),
+            errorNumbersToAdd: null)
+    ));
 
-// Add JSON options to handle circular references
+// Ρυθμίσεις JSON για τις κυκλικές αναφορές
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve;
-        options.JsonSerializerOptions.WriteIndented = true; // Optional: Makes JSON output more readable
+        options.JsonSerializerOptions.WriteIndented = true; // Προαιρετικό: το JSON διαβάζεται πιο εύκολα από άνθρωπο
     });
 
-// Add Swagger for API documentation (optional)
+// Swagger για την τεκμηρίωση του API (προαιρετικό)
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddHttpClient();
 
-// Configure session options
+// Ρυθμίσεις του session
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Set session timeout
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Χρόνος λήξης του session
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
+// Σειρά επεξεργασίας των αιτημάτων HTTP
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -53,12 +60,12 @@ else
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
-app.UseSession(); // Enable session middleware
-app.UseAuthentication(); // Add authentication middleware
+app.UseSession(); // Ενεργοποίηση του session
+app.UseAuthentication(); // Ενεργοποίηση της αυθεντικοποίησης
 app.UseAuthorization();
 
 app.MapControllerRoute(

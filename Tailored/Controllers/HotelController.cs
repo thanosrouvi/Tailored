@@ -15,79 +15,117 @@ namespace Tailored.Controllers
         private readonly IWebHostEnvironment _env;
 
 
-        public HotelController(AppDbContext context, IWebHostEnvironment env) // Inject IWebHostEnvironment
+        public HotelController(AppDbContext context, IWebHostEnvironment env) // Εισαγωγή του IWebHostEnvironment (dependency injection)
         {
             _context = context;
-            _env = env; // Assign the injected IWebHostEnvironment to _env
+            _env = env; // Αποθήκευση του IWebHostEnvironment στο _env
         }
 
+        private bool IsCurrentUserHotelier()
+        {
+            return HttpContext.Session.GetString("IsHotelier") == "True";
+        }
 
         [HttpPost("HotelCreation")]
+        [ValidateAntiForgeryToken]
         public IActionResult HotelCreation(Hotel hotel)
         {
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can create hotels.";
+                return RedirectToAction("Dashboard", "Home");
+            }
+
             if (ModelState.IsValid)
             {
-                var user = _context.User.FirstOrDefault(u => u.ID == hotel.UserId);
+                var userId = HttpContext.Session.GetInt32("UserID"); // Πάντα ο συνδεδεμένος χρήστης, ποτέ από τη φόρμα
+                var user = _context.User.FirstOrDefault(u => u.ID == userId);
 
                 if (user == null)
                 {
-                    ModelState.AddModelError("", "User not found");
-                    return View("HotelCreation", hotel);
+                    TempData["FailMessage"] = "The user does not exist.";
+                    return RedirectToAction("HotelCreation", "Home"); 
                 }
 
+                hotel.UserId = user.ID;
                 _context.Hotel.Add(hotel);
                 _context.SaveChanges();
 
-                // redirect to a confirmation page or wherever
-                return RedirectToAction("Index", "Home");
+                TempData["SuccessMessage"] = "Hotel created successfully!";
+                return RedirectToAction("HotelCreation", "Home");
             }
 
-            return View("HotelCreation", hotel);
+            // Διόρθωση: δεν υπάρχει φάκελος Views/Hotel, οπότε το View("HotelCreation", hotel)
+            // δεν θα έβρισκε τη σελίδα. Γι' αυτό γίνεται ανακατεύθυνση στη σωστή διεύθυνση.
+            TempData["FailMessage"] = "Please correct the errors and try again.";
+            return RedirectToAction("HotelCreation", "Home");
         }
         [HttpPost("EditHotel")]
+        [ValidateAntiForgeryToken]
         public IActionResult EditHotel([FromForm] Hotel updatedHotel)
         {
-            if (!ModelState.IsValid)
+            if (!IsCurrentUserHotelier())
             {
-                return BadRequest(ModelState);
+                TempData["FailMessage"] = "Only hoteliers can edit hotels.";
+                return RedirectToAction("Dashboard", "Home");
             }
 
-            // Check if a hotel with that name and user ID exists
+            if (!ModelState.IsValid)
+            {
+                // Διόρθωση: το BadRequest(ModelState) επέστρεφε σφάλμα JSON και όχι μήνυμα για τον
+                // χρήστη, σε αντίθεση με τις υπόλοιπες μεθόδους του controller.
+                TempData["FailMessage"] = "Please correct the errors and try again.";
+                return RedirectToAction("HotelEditor", "Home");
+            }
+
+            // Έλεγχος αν ο συνδεδεμένος χρήστης έχει ξενοδοχείο με αυτό το όνομα
+            var userId = HttpContext.Session.GetInt32("UserID"); // Πάντα ο συνδεδεμένος χρήστης, ποτέ από τη φόρμα
             var existingHotel = _context.Hotel
-                .FirstOrDefault(h => h.UserId == updatedHotel.UserId && h.HotelName == updatedHotel.HotelName);
+                .FirstOrDefault(h => h.UserId == userId && h.HotelName == updatedHotel.HotelName);
 
             if (existingHotel == null)
             {
-                return NotFound("No hotel found with the given name for this user.");
+                TempData["FailMessage"] = "No hotel found with the given name for this user.";
+                return RedirectToAction("HotelEditor", "Home");
             }
 
-            // Update fields (you can customize which fields are editable)
+            // Ενημέρωση των πεδίων που επιτρέπεται να αλλάξουν
             existingHotel.Location = updatedHotel.Location;
             existingHotel.Description = updatedHotel.Description;
 
             _context.SaveChanges();
 
-            return Ok(new { Message = "Hotel updated successfully", Hotel = existingHotel });
+            TempData["SuccessMessage"] = "Hotel updated successfully";
+            return RedirectToAction("HotelEditor", "Home");
         }
 
         [HttpPost("Delete")]
-        public IActionResult Delete([FromForm] string hotelName, [FromForm] int userId)
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete([FromForm] string hotelName)
         {
-            // Find the hotel by name and user ID
+            if (!IsCurrentUserHotelier())
+            {
+                TempData["FailMessage"] = "Only hoteliers can delete hotels.";
+                return RedirectToAction("Dashboard", "Home");
+            }
+
+            // Εύρεση του ξενοδοχείου με βάση το όνομα και τον συνδεδεμένο χρήστη
+            var userId = HttpContext.Session.GetInt32("UserID"); // Πάντα ο συνδεδεμένος χρήστης, ποτέ από τη φόρμα
             var hotel = _context.Hotel.FirstOrDefault(h => h.HotelName == hotelName && h.UserId == userId);
 
             if (hotel == null)
             {
-                return NotFound("Hotel not found or does not belong to the user.");
+                TempData["FailMessage"] = "No hotel found with the given name for this user.";
+                return RedirectToAction("HotelDelete", "Home");
             }
 
-            // Find all rooms associated with the hotel
+            // Εύρεση όλων των δωματίων του ξενοδοχείου
             var rooms = _context.Room
-                .Include(r => r.RoomImages) // Eagerly load room images
+                .Include(r => r.RoomImages) // Φόρτωση και των φωτογραφιών των δωματίων
                 .Where(r => r.HotelId == hotel.HotelId)
                 .ToList();
 
-            // Delete associated room images
+            // Διαγραφή των φωτογραφιών των δωματίων
             foreach (var room in rooms)
             {
                 if (room.RoomImages != null)
@@ -103,14 +141,15 @@ namespace Tailored.Controllers
                 }
             }
 
-            // Remove associated rooms
+            // Διαγραφή των δωματίων
             _context.Room.RemoveRange(rooms);
 
-            // Remove the hotel
+            // Διαγραφή του ξενοδοχείου
             _context.Hotel.Remove(hotel);
             _context.SaveChanges();
 
-            return Ok(new { Message = "Hotel deleted successfully." });
+            TempData["SuccessMessage"] = "Hotel deleted successfully";
+            return RedirectToAction("HotelDelete", "Home");
         }
         [HttpGet("Home/RoomDetails/{id}")]
         public IActionResult RoomDetails(int id)

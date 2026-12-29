@@ -12,6 +12,6 @@ namespace Tailored.DTOs
         public DateTime? Dob { get; set; }
         public string Address { get; set; }
         public int Gender { get; set; }
-        public string Ethnicity { get; set; }
+        public bool IsHotelier { get; set; }
     }
 }

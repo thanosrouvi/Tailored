@@ -15,7 +15,7 @@ namespace Tailored.Models
         [MaxLength(255)]
         public string ImagePath { get; set; }
 
-        // Optional navigation property
+        // Προαιρετική ιδιότητα πλοήγησης
         public Room Room { get; set; }
     }
 }

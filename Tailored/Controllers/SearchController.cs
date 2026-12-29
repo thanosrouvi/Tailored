@@ -28,15 +28,22 @@ namespace Tailored.Controllers
         }
 
         [HttpGet("AvailableRooms")]
-        public IActionResult GetAvailableRooms([FromQuery] string location, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int numPeople, [FromQuery] int userId)
+        public IActionResult GetAvailableRooms([FromQuery] string location, [FromQuery] DateTime startDate, [FromQuery] DateTime endDate, [FromQuery] int numPeople)
         {
-            if (string.IsNullOrEmpty(location) || startDate == default || endDate == default || numPeople <= 0 || userId <= 0)
+            // Ο χρήστης προκύπτει πάντα από το session, ποτέ από το αίτημα
+            var userId = HttpContext.Session.GetInt32("UserID");
+            if (userId == null)
+            {
+                return Unauthorized("User is not logged in.");
+            }
+
+            if (string.IsNullOrEmpty(location) || startDate == default || endDate == default || numPeople <= 0)
             {
                 return BadRequest("Invalid search parameters.");
             }
 
-            // Retrieve user preferences
-            var userPreferences = _context.Preference.FirstOrDefault(p => p.ID == userId);
+            // Ανάκτηση των προτιμήσεων του χρήστη
+            var userPreferences = _context.Preference.FirstOrDefault(p => p.UserID == userId);
             if (userPreferences == null)
             {
                 return NotFound("User preferences not found.");
@@ -44,7 +51,7 @@ namespace Tailored.Controllers
 
             Console.WriteLine($"User Preferences: {userPreferences}");
 
-            // Normalize startDate and endDate to only include the date part
+            // Από τις startDate και endDate κρατιέται μόνο η ημερομηνία
             startDate = startDate.Date;
             endDate = endDate.Date;
             var overlappingBookings = _context.Booking
@@ -76,10 +83,11 @@ namespace Tailored.Controllers
 
             Console.WriteLine($"Generated SQL Query: {sqlQuery}");
 
-            // Query to exclude rooms with overlapping bookings
+            // Ερώτημα που αποκλείει δωμάτια με επικαλυπτόμενες κρατήσεις
             var availableRooms = _context.Room
                 .Include(r => r.RoomAvailabilities)
                 .Include(r => r.Hotel)
+                .Include(r => r.RoomImages)
                 .Where(r =>
                     r.Hotel.Location.ToLower().Contains(location.ToLower()) &&
                     r.NumberOfPeople >= numPeople &&
@@ -87,9 +95,9 @@ namespace Tailored.Controllers
                         ra.StartDate.Date <= startDate && ra.EndDate.Date >= endDate
                     ) &&
                     !_context.Booking
-                        .Where(b => b.StartDate.Date <= endDate && b.EndDate.Date >= startDate) // Compare only the date parts
+                        .Where(b => b.StartDate.Date <= endDate && b.EndDate.Date >= startDate) // Σύγκριση μόνο της ημερομηνίας
                         .Select(b => b.RoomId)
-                        .Contains(r.ID) // Exclude rooms with overlapping bookings
+                        .Contains(r.ID) // Αποκλεισμός δωματίων με επικαλυπτόμενες κρατήσεις
                 )
                 .Select(r => new
                 {
@@ -108,8 +116,8 @@ namespace Tailored.Controllers
                         (r.PartyAllowance == userPreferences.PartyAllowance ? 1 : 0)
                     )
                 })
-                .OrderByDescending(r => r.PreferenceScore) // Sort by preference score
-                .ThenBy(r => r.Room.Price) // Secondary sort by price
+                .OrderByDescending(r => r.PreferenceScore) // Ταξινόμηση κατά βαθμολογία ταύτισης
+                .ThenBy(r => r.Room.Price) // Σε ισοβαθμία, ταξινόμηση κατά τιμή
                 .ToList()
                 .Select(r => new RoomDto
                 {
@@ -119,7 +127,8 @@ namespace Tailored.Controllers
                     Price = r.Room.Price,
                     NumberOfPeople = r.Room.NumberOfPeople,
                     HotelName = r.Room.Hotel.HotelName,
-                    Location = r.Room.Hotel.Location
+                    Location = r.Room.Hotel.Location,
+                    RoomImagePaths = r.Room.RoomImages.Select(img => img.ImagePath).ToList()
                 })
                 .ToList();
 
@@ -153,7 +162,7 @@ namespace Tailored.Controllers
                 return NotFound("No available rooms found for the given criteria.");
             }
 
-            return Ok(availableRooms); // Changed from View to Ok for returning JSON response
+            return Ok( availableRooms);
         }
 
 
@@ -163,8 +172,8 @@ namespace Tailored.Controllers
         {
             try
             {
-                await HttpContext.SignOutAsync("CookieAuth"); // Sign out the user
-                HttpContext.Session.Clear(); // Clear session data
+                await HttpContext.SignOutAsync("CookieAuth"); // Αποσύνδεση του χρήστη
+                HttpContext.Session.Clear(); // Διαγραφή των δεδομένων του session
                 return Ok(new { Message = "User logged out successfully." });
             }
             catch (Exception ex)
@@ -178,7 +187,7 @@ namespace Tailored.Controllers
         {
             try
             {
-                // Retrieve the current user's ID from the session
+                // Ανάκτηση του ID του χρήστη από το session
                 var userId = HttpContext.Session.GetInt32("UserID");
 
                 if (userId == null)
@@ -186,27 +195,27 @@ namespace Tailored.Controllers
                     return Unauthorized(new { Message = "User is not logged in." });
                 }
 
-                // Find the user by ID
+                // Εύρεση του χρήστη με βάση το ID
                 var user = _context.User.FirstOrDefault(u => u.ID == userId);
                 if (user == null)
                 {
                     return NotFound(new { Message = "User not found." });
                 }
 
-                // Find and delete associated preferences
+                // Εύρεση και διαγραφή των προτιμήσεών του
                 var preferences = _context.Preference.Where(p => p.UserID == userId).ToList();
                 if (preferences.Any())
                 {
                     _context.Preference.RemoveRange(preferences);
                 }
 
-                // Delete the user
+                // Διαγραφή του χρήστη
                 _context.User.Remove(user);
 
-                // Save changes to the database
+                // Αποθήκευση των αλλαγών στη βάση
                 _context.SaveChanges();
 
-                // Clear the session after deleting the user
+                // Καθαρισμός του session μετά τη διαγραφή του χρήστη
                 HttpContext.Session.Clear();
 
                 return Ok(new { Message = "User and associated preferences deleted successfully." });

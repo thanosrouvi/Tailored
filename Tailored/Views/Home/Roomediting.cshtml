@@ -1,5 +1,5 @@
 ﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+    Περισσότερα για την ενεργοποίηση του MVC σε κενά project: https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 @model Tailored.Models.Room
 
@@ -7,34 +7,26 @@
     <header class="header">
         <h1>Find Your Next Hotel</h1>
         <div class="menu">
-            <div class="item">
-                <a href="#" class="link">
-                    <span> Menu </span>
-                    <svg viewBox="0 0 360 360" xml:space="preserve">
-                    <g id="SVGRepo_iconCarrier">
-                    <path id="XMLID_225_"
-                          d="M325.607,79.393c-5.857-5.857-15.355-5.858-21.213,0.001l-139.39,139.393L25.607,79.393 c-5.857-5.857-15.355-5.858-21.213,0.001c-5.858,5.858-5.858,15.355,0,21.213l150.004,150c2.813,2.813,6.628,4.393,10.606,4.393 s7.794-1.581,10.606-4.394l149.996-150C331.465,94.749,331.465,85.251,325.607,79.393z"></path>
-                </g>
-              </svg>
-                </a>
-                <div class="submenu">
-                    <div class="submenu-item">
-                        <a href="#" class="submenu-link"> Room Editing </a>
-                    </div>
-                    <div class="submenu-item">
-                        <a href="#" class="submenu-link"> Settings </a>
-                    </div>
-                    <div class="submenu-item">
-                        <a href="#" class="submenu-link"> Log out </a>
-                    </div>
-                </div>
-            </div>
+            @await Html.PartialAsync("_MenuPartial")
         </div>
 
     </header>
-    <div class="back" >
+    if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+    if (TempData["FailMessage"] != null)
+    {
+        <div class="alert alert-fail" role="alert">
+            @TempData["FailMessage"]
+        </div>
+    }
+<div class="dash">
+    <div class="search-container">
         <form id="editRoomForm" asp-action="Edit" asp-controller="Room" enctype="multipart/form-data" method="post">
-        <input type="hidden" name="userId" value="@ViewData["UserID"]" />
+        @Html.AntiForgeryToken()
             <div class="form-group">
                 <label asp-for="RoomName"></label>
                 <input asp-for="RoomName" class="form-control" />
@@ -56,7 +48,7 @@
         <div class="form-group">
             <label asp-for="RoomAbout"></label>
             <input asp-for="RoomAbout" class="form-control" placeholder="Enter room information" />
-            <span asp-validation-for="RoomAbout" class="text-danger"></span>
+            <span asp-validation-for="RoomAbout" class="text-danger"></span>r
         </div>
 
         <div class="form-group">
@@ -182,51 +174,77 @@
         </div>
         <button type="submit">Submit</button>
         </form>
-    </div>
-    <div id="banner">
-        Room updated successfully!
-    </div>
-    <script>
-        document.getElementById('editRoomForm').addEventListener('submit', async function (event) {
-            event.preventDefault(); // Prevent the default form submission
-
-            const form = event.target;
-            const formData = new FormData(form);
-
-            try {
-                const response = await fetch('/api/Room/Edit', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                if (response.ok) {
-                    const result = await response.json();
-                    const banner = document.getElementById('banner');
-
-                    banner.textContent = result.Message;
-                    banner.classList.add('show');
-
-                    // Hide after 5 seconds
-                    setTimeout(() => {
-                        banner.classList.remove('show');
-                        setTimeout(() => {
-                            banner.style.display = 'none';
-                        }, 500); // Matches the transition duration
-                    }, 5000);
-
-                    // Optionally hide the banner after a few seconds
-                    setTimeout(() => {
-                        banner.style.display = 'none';
-                    }, 5000);
-                } else {
-                    const error = await response.json();
-                    alert(error.Message || 'An error occurred while updating the room.');
-                }
-            } catch (err) {
-                console.error('Error:', err);
-                alert('An unexpected error occurred.');
-            }
-        });
-    </script>
-
+ </div>
+ </div>
+    <footer class="bg-dark text-light py-4 mt-auto">
+        <div class="d-flex justify-content-around align-items-end">
+            <!-- Σχετικά -->
+            <div>
+                <h5>About Us</h5>
+                <p>Your trusted platform for finding and booking tailored hotel rooms with ease and confidence.</p>
+            </div>
+            <div>
+                <p class="mt-3">&copy; 2025 Tailored Hotel App. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
 }
+<script>
+    document.getElementById("logout-button").addEventListener("click", function (event) {
+        event.preventDefault(); // Ακύρωση της προεπιλεγμένης ενέργειας του συνδέσμου
+
+        fetch('/api/Search/Logout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                // Μετά την αποσύνδεση, μετάβαση στη σελίδα σύνδεσης
+                window.location.href = '/Home/Logpage';
+            } else {
+                response.json().then(data => {
+                    alert(data.Message || "Failed to log out. Please try again.");
+                }).catch(() => {
+                    alert("Failed to l1og out. Please try again.");
+                });
+            }
+        })
+        .catch(error => {
+            console.error("Error logging out:", error);
+            alert("An error occurred while logging out. Please try again.");
+        });
+    });
+</script>
+<script>
+    document.getElementById("delete-button").addEventListener("click", function (event) {
+        event.preventDefault(); // Ακύρωση της προεπιλεγμένης ενέργειας του συνδέσμου
+
+        if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
+            fetch('/api/Search/DeleteCurrentUser', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Μετά τη διαγραφή του λογαριασμού, μετάβαση στη σελίδα σύνδεσης
+                    alert("Your account has been deleted successfully.");
+                    window.location.href = '/Home/Logpage';
+                } else {
+                    response.json().then(data => {
+                        alert(data.Message || "Failed to delete the account. Please try again.");
+                    }).catch(() => {
+                        alert("Failed to delete the account. Please try again.");
+                    });
+                }
+            })
+            .catch(error => {
+                console.error("Error deleting account:", error);
+                alert("An error occurred while deleting your account. Please try again.");
+            });
+        }
+    });
+</script>
